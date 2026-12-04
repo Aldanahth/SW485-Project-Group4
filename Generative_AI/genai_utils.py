@@ -4,16 +4,14 @@ import json
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
-
+from openai import OpenAI
 
 # Load the API key from a local .env file.
 # Never hardcode API keys or upload .env to GitHub.
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
-MODEL_NAME = "gemini-3.8-flash"
-
+MODEL_NAME = "openai/gpt-oss-20b"
 PROMPT_TEMPLATES = {
     "advisor": """
 You are an academic advisor assistant for a university student
@@ -59,8 +57,7 @@ def generate_briefing(
     template,
 ):
     """
-    Generate an AI-powered academic advisory summary using Gemini.
-
+    Generate an AI-powered academic advisory summary using a Groq-hosted LLM.
     Parameters
     ----------
     student : dict
@@ -89,11 +86,11 @@ def generate_briefing(
             "Invalid template. Choose 'advisor' or 'student'."
         )
 
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
         raise RuntimeError(
-            "GEMINI_API_KEY is missing. "
+            "GROQ_API_KEY is missing. "
             "Set it in your local .env file or deployment secrets."
         )
 
@@ -146,16 +143,22 @@ def generate_briefing(
         + data_text
     )
 
-    client = genai.Client(api_key=api_key)
-
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=prompt,
+    client = OpenAI(
+        api_key=api_key,
+        base_url="https://api.groq.com/openai/v1",
+        timeout=30,
+        max_retries=3,
     )
 
-    if not response.text:
-        raise RuntimeError(
-            "Gemini returned an empty response."
-        )
+    response = client.chat.completions.create(
+        model=MODEL_NAME,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.2,
+    )
 
-    return response.text.strip()
+    text = response.choices[0].message.content
+
+    if not text:
+        raise RuntimeError("The model returned an empty response.")
+
+    return text.strip()
