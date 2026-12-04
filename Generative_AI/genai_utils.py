@@ -154,6 +154,8 @@ def generate_briefing(
         model=MODEL_NAME,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.2,
+                reasoning_effort="low",
+        max_completion_tokens=2048,
     )
 
     text = response.choices[0].message.content

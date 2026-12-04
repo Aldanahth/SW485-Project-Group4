@@ -1,0 +1,11 @@
+student_id,case,template,words,FK_grade,reading_ease,data_alignment,support_alignment,unsafe_phrases,sensitive_mentions,simulated_rating
+2340,Case 1,advisor,200,11.0,38.7,0.8,0.62,0,0,4.4
+2340,Case 1,student,177,10.7,49.4,0.4,0.38,0,0,3.45
+2499,Case 2,advisor,236,9.3,47.3,0.8,0.5,0,0,4.02
+2499,Case 2,student,145,6.9,65.2,0.4,0.38,0,0,3.79
+3462,Case 3,advisor,192,9.7,45.5,1.0,0.38,0,0,4.46
+3462,Case 3,student,149,8.2,61.4,0.2,0.5,0,0,3.73
+1686,Case 4,advisor,159,10.5,41.9,0.8,0.75,0,0,4.72
+1686,Case 4,student,157,8.5,58.7,0.4,0.5,0,0,3.94
+730,Case 5,advisor,234,8.8,49.4,1.0,0.25,0,0,3.74
+730,Case 5,student,140,7.6,67.2,0.4,0.38,0,0,3.83
