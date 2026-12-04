@@ -131,8 +131,45 @@ To install the documented dependencies, run:
 
 Different library versions, especially scikit-learn, may lead to different tuned hyperparameters and evaluation results.
 
-## Repository Structure
+## Phase 2: Unsupervised Learning
 
+The clustering work is documented in `Unsupervised_Learning/Phase2_Unsupervised_Learning.ipynb`. The class label was removed before clustering, and two algorithms were compared on the same preprocessed features:
+
+| Algorithm | Silhouette | Davies-Bouldin | WCSS | BCubed F1 |
+| --------- | ---------: | -------------: | ---: | --------: |
+| K-Means (k = 3) | 0.192 | 2.009 | 70,788.6 | 0.548 |
+| Agglomerative (Ward) | 0.195 | 2.084 | 71,568.2 | 0.543 |
+
+- **Deployed model: K-Means.** It gives almost the same structure as Agglomerative clustering and can assign a new student to a cluster with `predict()`. It is saved in `Unsupervised_Learning/outputs/cluster_model.joblib`, with the written cluster profiles in `cluster_profiles.json`.
+- **Segments found:** regular on-track students (3,409 students, 22.7% dropout), no-progress students (724 students, 79.6% dropout), and mature transfer / credited students (291 students, 24.7% dropout).
+- **Integration result:** adding the cluster label as an input did not improve the Random Forest, so the clusters are used for segmentation, explanation, and personalizing the AI briefings.
+
+## Phase 2: Generative AI
+
+The work is documented in `Generative_AI/Phase2_Generative_AI.ipynb`, `Generative_AI/prompt_design_rationale.md`, and `Generative_AI/docs/prompt_engineering_notes.md`.
+
+- **Model:** `openai/gpt-oss-20b`, served by Groq through an OpenAI-compatible API. The key is read from the `GROQ_API_KEY` environment variable and is never committed.
+- **Templates:** `advisor` (briefing for academic advisors) and `student` (outreach message for students), both implemented in `Generative_AI/genai_utils.py`.
+- **Evaluation:** 5 test students with both templates (10 outputs), measured with response length, keyword alignment, Flesch-Kincaid readability, and a simulated preference rating, plus a qualitative review of relevance, completeness, clarity, personalization, and safety.
+- **Selected template: `advisor`.** The `student` template stays a draft that an advisor reviews before anything is sent to a student.
+- **Main finding:** some outputs repeated sensitive fields (for example debtor status) or added circumstances that were not in the data. The dashboard therefore sends the model only an allow-list of fields, and every text requires human review.
+
+## Phase 2: Executive Dashboard
+
+The dashboard is built with Streamlit.
+
+- **Live app:** LINK-TO-BE-ADDED
+- **Run locally:**
+  1. `pip install -r requirements.txt`
+  2. Create a `.env` file in the project root containing `GROQ_API_KEY=your_key` (never commit this file).
+  3. `streamlit run app.py`
+- **Pages:**
+  - `app.py`: cohort KPIs (students, dropout, graduation and enrolled rates), early-warning KPIs (students flagged at risk, model accuracy, average prediction confidence), and filters.
+  - `pages/1_Student_Simulator.py`: scenario sliders, prediction with confidence, and key-driver chart.
+  - `pages/2_Cohort_Clusters.py`: segment sizes, dropout rate and outcome mix per cluster, and cluster profiles.
+  - `pages/3_AI_Briefings.py`: list of students at risk and an AI-generated briefing for the selected student.
+
+## Repository Structure
 ```text
 SW485-Project-Group4/
 ├── Dataset/
@@ -143,6 +180,17 @@ SW485-Project-Group4/
 │   ├── models/               # saved tuned models
 │   ├── evaluation_results/   # metrics tables, confusion matrices, predictions
 │   └── plots/                # saved visualizations
+├── Unsupervised_Learning/
+│   ├── Phase2_Unsupervised_Learning.ipynb
+│   ├── outputs/              # cluster model, profiles, labels
+│   └── plots/                # clustering visualizations
+├── Generative_AI/
+│   ├── Phase2_Generative_AI.ipynb
+│   ├── genai_utils.py
+│   ├── prompt_design_rationale.md
+│   ├── docs/                 # prompt engineering notes
+│   └── evaluation_outputs/   # generated texts and metrics
+├── pages/                    # Streamlit dashboard pages
 ├── docs/
 │   ├── task_distribution.md      # roles, responsibilities, deadlines, milestones
 │   ├── individual_reflections.md # each member's reflection
@@ -150,6 +198,8 @@ SW485-Project-Group4/
 │   └── meeting_notes.md          # team meetings, decisions, and action items
 ├── Phase1_Data_Exploration.ipynb
 ├── Phase1_Supervised_Learning.ipynb
+├── app.py
+├── dashboard_utils.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
