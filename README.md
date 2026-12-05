@@ -297,6 +297,6 @@ All outputs were reviewed and tested by اريام الركيان — she ran th
 
 
 **Claude (Anthropic) — جمانة العنزي:**
-Claude (Anthropic) helped me plan and write the code for `app.py`, `pages/2_Cohort_Clusters.py`, and `pages/3_AI_Briefings.py`, prepare the dashboard for deployment, and draft the Dashboard Setup and Visual Analytics Integration sections. I tested every page locally and from the live link, and I am responsible for the accuracy of my part.
+Claude (Anthropic) helped me plan and write the code for `app.py`, `pages/2_Cohort_Clusters.py`, and the first version of `pages/3_AI_Briefings.py`, prepare the dashboard for deployment, and draft the Dashboard Setup and Visual Analytics Integration sections. I tested every page locally and from the live link, and I am responsible for the accuracy of my part.
 
 AI tools provided suggestions and clarification only. The team members remained responsible for completing, reviewing, and verifying their own work.
