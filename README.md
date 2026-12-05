@@ -157,7 +157,7 @@ The work is documented in `Generative_AI/Phase2_Generative_AI.ipynb`, `Generativ
 
 The dashboard is built with Streamlit.
 
-- **Live app:** LINK-TO-BE-ADDED
+- **Live app:** https://sw485-project-group4-vlpnfnbqyet8g6ms5euchs.streamlit.app/
 - **Pages:**
   - `app.py`: cohort KPIs (students, dropout, graduation and enrolled rates), early-warning KPIs (students flagged at risk, model accuracy, average prediction confidence), and filters.
   - `pages/1_Student_Simulator.py`: scenario sliders (1st-semester GPA, academic progress, tuition status, scholarship), prediction with confidence compared with the student's real values, the student's segment (K-Means cluster) before and after the changes, and the key-driver chart.
