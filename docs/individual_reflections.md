@@ -212,13 +212,29 @@ _Unsupervised Learning: K-Means Clustering, Cluster Profiles and Integration Tes
 
 #### What I Learned
 
-_To be added._
+I learned how to find groups in data when there is no answer to check against. Before clustering, I removed the `Target` column, so the algorithm never saw who dropped out or graduated. Only afterwards did we compare the clusters with the real outcomes. I also learned that K-Means is designed for numeric features, and our data has 14 numeric and 88 binary (0/1) columns. I explained this limitation in the notebook, and I kept K-Means because it can place a new student in a cluster with `predict()`, which the dashboard needs.
+
+Choosing the number of clusters taught me that the highest score is not always the best choice. The silhouette score was highest at k = 2 (0.305), and the course rule says to choose the highest one. But with k = 2, the riskiest group had only a 33% dropout rate. With k = 3, one group appeared with about 80% dropout, which is much more useful for an early-warning system. As a team, we chose k = 3, and I wrote the reason in the notebook.
+
+I learned that a clustering result is not a prediction model. Our clusters describe groups of students, such as regular on-track students, mature transfer / credited students, and no-progress students, but they do not tell us who will drop out. I tested this by adding the cluster label as an extra feature for the Random Forest. To avoid data leakage, K-Means was fitted on training students only, and it was fitted again inside every cross-validation fold. The result was almost identical (macro F1 0.698 without the cluster and 0.697 with it), so the clusters did not help the model.
+
+I also learned what it takes to make my work usable by others. I saved the cluster model together with Aryam's preprocessing step, so it accepts a raw student record, and I checked that it gives the same cluster as the notebook for all 4,424 students. I named each cluster by its characteristics and not by its number, because K-Means numbers can change between runs. I also learned that library versions matter: my scikit-learn version was different from the one in `requirements.txt`, and I had to handle the warnings that came from this.
+
+Finally, I learned to check every sentence against the real output. While reviewing Yusra's sections, I found sentences that did not match the numbers, such as the silhouette change from k = 2 to k = 3, and we fixed them together. I ran every cell myself and checked each output before moving on.
 
 #### Challenges I Faced
 
-_To be added._
+1. **Choosing k:** The elbow plot had no clear bend, and the silhouette score preferred k = 2, while usefulness for advisors preferred k = 3. I had to explain this choice clearly instead of simply following one rule.
 
----
+2. **Making the saved model work for teammates:** The cluster model had to accept a raw student record and use the same preprocessing as the Random Forest. I also had to solve a loading problem, because `data.csv` starts with a hidden BOM character that made a column name unreadable.
+
+3. **Avoiding leakage in the integration test:** It was easy to fit K-Means on all students, but that would leak information into the validation data. I had to re-fit it inside every fold and only assign the validation students to the nearest cluster.
+
+4. **Library versions:** Results and warnings changed between my scikit-learn version and the pinned one. Next time, I would install the pinned versions at the start and run the notebook with them.
+
+5. **Working in a shared notebook as a beginner:** Editing cells in a notebook that Yusra and I both worked on was new to me. I had to learn to edit cells carefully, use Restart & Run All, and keep our sections consistent.
+
+6. **Keeping the text true:** Several sentences described results in a stronger way than the numbers showed. I learned to re-read every statement after each run and correct it.
 
 ### اريام الركيان
 

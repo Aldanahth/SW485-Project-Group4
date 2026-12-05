@@ -255,6 +255,10 @@ Claude (Anthropic) was used to assist with selected parts of the project, includ
 
 Claude (Anthropic) was used purely as a supporting reference for code clarification and for refining the phrasing and formatting of the documentation. Yusra holds full ownership of the technical implementation, analysis, and accuracy.
 
+**Claude (Anthropic) — نجد الغانم:**
+
+Claude (Anthropic) helped me plan and draft the code and wording of the K-Means part. I ran every cell, checked each output, and I am responsible for the accuracy of my part.
+
 AI tools provided suggestions and clarification only. The team members remained responsible for completing, reviewing, and verifying their own work.
 
 
