@@ -12,40 +12,53 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
 MODEL_NAME = "openai/gpt-oss-20b"
+
 PROMPT_TEMPLATES = {
     "advisor": """
 You are an academic advisor assistant for a university student
 retention and advisory dashboard.
 
-Write a professional briefing for an academic advisor.
+Write a professional, evidence-based briefing for an academic advisor.
 
 Requirements:
-- Summarize the student's predicted academic status and risk.
-- Explain the most relevant academic factors.
-- Use the student cluster profile when available.
-- Suggest 2-3 practical, supportive interventions.
-- Distinguish model predictions from confirmed facts.
-- Do not invent information or make discriminatory assumptions.
-- Do not recommend punitive actions.
-- Use clear headings and approximately 120-160 words.
-- Write in English.
+- Summarize the predicted academic status as an uncertain prediction.
+- Describe only relevant, observed academic indicators.
+- Use the cluster profile only when it is available.
+- Suggest 2-3 practical, supportive, non-punitive interventions.
+- Distinguish predictions, observations, and recommendations.
+- Never invent student information or unsupported explanations.
+- Never mention or infer sensitive personal attributes, including
+  age, gender, nationality, marital status, disability, special
+  educational needs, or personal financial circumstances.
+- Do not mention debtor status or speculate about financial hardship.
+- If relevant, refer only to whether tuition fees are up to date.
+- Do not make discriminatory assumptions or causal claims.
+- Use clear headings and professional English.
+- The entire response MUST NOT exceed 160 words.
 """,
     "student": """
 You are a supportive university student success assistant.
 
-Write a personalized outreach message for a student.
+Write a warm, respectful, and encouraging outreach message.
 
 Requirements:
-- Use a warm, encouraging, and respectful tone.
-- Explain academic concerns without alarming or blaming the student.
-- Suggest 2-3 realistic steps for academic improvement.
+- Focus on observed academic progress and constructive next steps.
+- Suggest 2-3 realistic academic support actions.
 - Encourage contacting an academic advisor when appropriate.
+- Never disclose dropout probabilities or sensitive risk labels.
+- Never mention or infer sensitive personal attributes, including
+  age, gender, nationality, marital status, disability, special
+  educational needs, or personal financial circumstances.
+- Do not mention debtor status or speculate about financial hardship.
+- Never invent grades, attendance, or personal circumstances.
+- Avoid technical machine-learning terminology and alarming language.
 - Do not present predictions as certain outcomes.
-- Do not invent grades, attendance, or personal circumstances.
-- Avoid technical machine-learning terminology.
-- Write approximately 90-130 words in English.
+- Write in clear, supportive English.
+- Aim for 90-130 words.
+- The entire response MUST NOT exceed 160 words.
 """,
 }
+
 
 
 def generate_briefing(
@@ -94,13 +107,33 @@ def generate_briefing(
             "Set it in your local .env file or deployment secrets."
         )
 
+    
+    # Send only approved academic fields to the model.
+    allowed_student_fields = {
+        "Curricular units 1st sem (enrolled)",
+        "Curricular units 1st sem (approved)",
+        "Curricular units 1st sem (evaluations)",
+        "Curricular units 1st sem (credited)",
+        "Curricular units 1st sem (grade)",
+        "Curricular units 1st sem (without evaluations)",
+        "academic_progress",
+        "Tuition fees up to date",
+    }
+
+    safe_student = {
+        key: value
+        for key, value in student.items()
+        if key in allowed_student_fields
+    }
+
     student_data = {
-        "student": student,
+        "student": safe_student,
         "predicted_status": prediction,
         "class_probabilities": probs,
         "important_features": top_features,
         "cluster_profile": cluster_profile,
     }
+
 
     data_text = json.dumps(
         student_data,
