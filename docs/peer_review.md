@@ -246,20 +246,32 @@ The K-Means part is correct, leakage-free, and clearly explained, and the saved 
  
 #### What was checked
  
-_To be added._
+- I re-ran both algorithms on `Dataset/preprocessed_data.csv` (without `Target` and `split`) in a separate script and compared the results with the comparison table in Section 4.1.
+- I read the algorithm rationale, the choice of k, the interpretation of each metric, the Integration Strategy, and the Challenges & Limitations, and checked each claim against the printed outputs.
+- I checked that the Integration Strategy matches what the dashboard really does, because I use `cluster_model.joblib` in the Student Simulator.
  
 #### What works well
  
-_To be added._
+- **The numbers are reproducible.** My re-run gave the same values as the notebook: Silhouette 0.192 (K-Means) and 0.195 (Agglomerative), Davies-Bouldin 2.009 and 2.084, cluster sizes 291 / 3,409 / 724 and 320 / 3,374 / 730, BCubed F1 about 0.55 for both, and an Adjusted Rand Index of 0.946.
+- **The second algorithm is chosen with evidence, not only theory.** GMM and DBSCAN are rejected for clear reasons, and the GMM rejection is backed by a test: its silhouette is lower than Agglomerative's for every k from 2 to 6.
+- **The choice of k is honest.** The notebook says openly that k = 2 has the highest silhouette and explains why k = 3 was chosen instead (it reveals the no-progress group with about 80% dropout). This is better than following the rule silently.
+- **The metrics are read together, not one by one.** The text explains why WCSS slightly favours K-Means (it is what K-Means minimizes), why the silhouette is modest for one-hot data, and why BCubed shows that clusters group students by profile, not by outcome.
+- **The deployment choice is practical.** K-Means is chosen for the dashboard because it has `predict()` for new students, while Agglomerative is kept as a check that confirms the same structure.
+- **The visualizations are complete and reproducible:** PCA and t-SNE with a fixed `random_state`, cluster sizes, the outcome mix per cluster, and the features that define each cluster.
+- **The limitations are specific.** They include the 92% share of the academic features, the O(n²) memory of Agglomerative clustering, and the ethics of using cluster labels.
  
 #### Suggestions for improvement
  
-_To be added._
+1. **The between-cluster variation cell shows an error.** A later upload put back an older copy of the notebook, so this cell is again after Challenges & Limitations and its saved output is `NameError: name 'X' is not defined`. The correct version, with the cell in Section 5.1 and a real output, should be uploaded again.
+2. **Integration Strategy, point 2:** it says that the KPI page shows retention per cluster, but `app.py` has no cluster view. The per-cluster view is in `pages/2_Cohort_Clusters.py`, so the sentence should name that page.
+3. **Integration Strategy, point 3:** it mentions "GPA/attendance sliders". The dataset has no attendance column, so the simulator uses academic progress instead (this is explained in the README). The sentence should say "GPA and academic-progress sliders".
+4. **Integration Strategy, point 4:** it mentions a `{cluster_profile}` placeholder, but the prompt has no placeholders. `genai_utils.py` sends the cluster profile as a field of the JSON input. A small wording change would make this accurate.
+5. **Section 5.2 has no code behind it.** The Agglomerative profiles are written with approximate values (~76%, ~7%, ~16%), but no cell prints them. A short cell like the one in Section 5.1 would show where the numbers come from.
+6. **Colours in the PCA and t-SNE plots.** The two algorithms number the same groups differently, so the same group has a different colour in the K-Means and Agglomerative panels. Matching the labels before plotting would make the comparison easier to read.
  
 #### Overall
  
-_To be added._
- 
+The comparison is careful, reproducible and honestly explained, and the choice of K-Means for the dashboard is well justified. Except for the cell that needs to be uploaded again, the suggestions are small wording fixes so that the Integration Strategy matches the final dashboard.
 ---
  
 ### Peer Review: Generative AI Setup and Prompt Templates
@@ -301,19 +313,30 @@ The Generative AI setup is clear, safe to run and well documented, and the safet
  
 #### What was checked
  
-_To be added._
+- I recounted the words of all 20 saved outputs (10 in `raw_outputs.json` and 10 in `raw_outputs_after_mitigation.json`) and compared them with `metrics.csv` and the before-and-after table in Section 3.5.
+- I searched all 20 texts for sensitive terms (debtor, special needs, disability, gender, nationality, marital status, age) and searched the five final student messages for any mention of a probability, a risk label or a prediction.
+- I read the qualitative evaluation, the template selection, the Ethics and Limitations section and the Integration Plan, and checked that they agree with each other and with the code in `genai_utils.py`.
  
 #### What works well
  
-_To be added._
+- **The numbers are correct.** All 20 word counts match the tables. My search found sensitive terms in exactly 4 of the 10 first outputs (2499 advisor, 3462 advisor, 730 advisor and 730 student) and in none of the 10 outputs after the fix, as reported.
+- **The fix was tested, not just assumed.** The same five students, templates, model and settings were run again after the changes, so the before-and-after comparison is fair.
+- **The process is transparent.** Every run is saved, including the first mitigation run and the first provider's output, and `evaluation_outputs/README.md` explains each file. The first mitigation run is used to explain why the student template no longer receives the prediction: the prompt rule alone was not enough, so the rule was moved into the code. I checked the five final student messages, and none mentions a probability or a risk label.
+- **Quantitative and qualitative checks support each other.** The keyword check is not trusted alone. Reading the texts found problems that the metrics cannot detect, such as advice about "units with low approval rates" when there is no per-unit data.
+- **The template choice is justified by the evidence and by the user.** The advisor template scored higher on both evaluations, and the reasons are tied to who reads the text and what a mistake would cost.
+- **The limitations are honest:** five cases, one run per case, a heuristic preference rating that favours the advisor template by design, a single evaluator, and outputs that are still above the length limit.
+- **The Integration Plan is up to date.** It shows what is done, what is partly done and what remains, and it matches the code.
  
 #### Suggestions for improvement
  
-_To be added._
+1. **The Ethics and Limitations section was written before the fix.** Three sentences now contradict Section 3.5: "the dashboard currently sends the full early-stage student record", "it did not stop … the use of sensitive fields", and the limitation that the length instruction was ignored in 9 of 10 outputs. They should say that this was the situation before the fix and give the result after it (4 of 10 to 0 of 10 for sensitive terms, and 1 of 10 to 5 of 10 inside the requested word range).
+2. **Section 3.4 still says the student template is useful "only after the data-minimisation fix below".** The fix is now done, so the sentence should point to Section 3.5.
+3. **Sensitive terms for 2499.** The table in Section 3.5 lists "debtor, special needs, age" for this case, while `metrics.csv` counts 2 sensitive mentions. A short note that "age" was found by reading the text, and not by the automatic check, would explain the difference.
+4. **README.** The Generative AI "Main finding" describes the problem and the fix but not the result. One more sentence with the 4 of 10 to 0 of 10 result would give readers the outcome without opening the notebook.
  
 #### Overall
  
-_To be added._
+The evaluation is careful, reproducible and unusually honest about what did not work. The mitigation test turns the main problem into a measured improvement. The remaining suggestions are text updates so that the earlier sections agree with the final results.
  
 ---
  

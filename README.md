@@ -278,7 +278,10 @@ Claude (Anthropic) was used to assist with selected parts of the project, includ
 
 **Claude (Anthropic) — يسرى ال هلال:**
 
-Claude (Anthropic) was used purely as a supporting reference for code clarification and for refining the phrasing and formatting of the documentation. Yusra holds full ownership of the technical implementation, analysis, and accuracy.
+**Phase 1:** Claude was used as a supporting reference for code clarification and for refining the phrasing and formatting of the Exploratory Data Analysis section.
+
+**Phase 2:** Claude was used to assist with coding, organizing a misplaced code cell in the unsupervised learning notebook, and cross-checking clustering results against saved outputs. All code cells, analytical outputs, and written content were thoroughly reviewed, validated, and refined by me to ensure technical accuracy and personal authorship.
+
 
 **Claude (Anthropic) — نجد الغانم:**
 
@@ -286,7 +289,10 @@ Claude (Anthropic) helped me plan and draft the code and wording of the K-Means 
 
 **Claude (Anthropic) — اريام الركيان:**
 
-Claude (Anthropic) was used in Phase 1 to help write and debug the Random Forest tuning code and to refine the wording of my sections. In Phase 2, it helped me plan and write the code for `Phase2_RF_Pipeline.ipynb`, `rf_pipeline_utils.py`, and `pages/1_Student_Simulator.py`, find the cause of a mismatch between the pipeline and Phase 1 predictions (the row order used for training), and draft `task_distribution.md` and my documentation. I ran the notebook in Google Colab, checked that the verification results matched Phase 1, tested the Student Simulator locally, and I am responsible for the accuracy of my part.
+**Phase 1:** Claude was used to help write and debug the Random Forest tuning code and refine the wording of her sections.
+
+**Phase 2:** Claude was used to help plan and write `Phase2_RF_Pipeline.ipynb`, `rf_pipeline_utils.py`, and `pages/1_Student_Simulator.py`, and to find the cause of a mismatch between the pipeline and Phase 1 predictions (row order during training). It also helped draft `task_distribution.md` and her documentation.
+
 
 **Claude (Anthropic) — جمانة العنزي:**
 Claude (Anthropic) helped me plan and write the code for `app.py`, `pages/2_Cohort_Clusters.py`, and `pages/3_AI_Briefings.py`, prepare the dashboard for deployment, and draft the Dashboard Setup and Visual Analytics Integration sections. I tested every page locally and from the live link, and I am responsible for the accuracy of my part.
