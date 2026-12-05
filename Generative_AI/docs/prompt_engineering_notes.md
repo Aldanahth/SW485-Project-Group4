@@ -33,14 +33,14 @@ The same structured input is used for both templates. Only the audience, tone, l
 - **Financial and academic factors.** Phase 1 analysis showed that tuition status, scholarship status, and first-semester approved units are associated with dropout. The prompts therefore ask the model to mention these indicators when they appear in the record.
 - **Association is not causation.** Feature importance describes the model overall, not one student. A tuition status that is not up to date does not prove an unpaid balance, and zero recorded evaluations does not prove absence. The prompts forbid causal claims.
 - **Clusters add context, not diagnoses.** The K-Means clusters describe group patterns (for example, mature transfer students or students with no progress). The prompts use the cluster profile only when it is provided and forbid inventing one when it is missing.
-- **Sensitive information.** Student records contain fields such as debtor status, special educational needs, and age. Our tests showed that these can leak into generated text, so the integration plan restricts the model to an allow-list of fields.
+- **Sensitive information.** Student records contain fields such as debtor status, special educational needs, and age. Our tests showed that these can leak into generated text, so the code now restricts the model to an allow-list of fields (tested in Section 3.5 of the notebook: 4 of 10 outputs had a sensitive term before, 0 of 10 after).
 - **Human review.** Advising decisions affect people, so every generated text is a draft for an advisor to review.
 
 ## 3. Lessons learned during prompt testing
 
 1. **Instructions are not guarantees.** The prompts told the model not to over-claim, and most outputs followed that. But some repeated sensitive fields, and one student message called the student a debtor. Safety rules for data belong in code (an allow-list), not only in the prompt.
 2. **The model fills gaps with plausible stories.** When the data was thin, some outputs added circumstances that were never provided, for example work or family commitments. The prompt should say "use only the provided data", and a human should review the text.
-3. **Length limits are suggestions.** Only 1 of 10 outputs fell inside the requested word range. Length should be enforced in code.
+3. **Length limits are suggestions.** In the first run only 1 of 10 outputs fell inside the requested word range, and 5 of 10 after the fix. Length should be enforced in code.
 4. **Reasoning models need a token budget.** `openai/gpt-oss-20b` sometimes returned empty text because hidden reasoning used the whole output budget. We set `reasoning_effort="low"` and `max_completion_tokens=2048`, and we retry on empty responses.
 5. **Automatic metrics need checking.** Word count, keyword alignment, readability, and the simulated rating helped us compare templates, but the keyword metric favors the longer advisor template, and our first version of the metrics had bugs that we only found by reading the outputs.
 6. **External APIs fail.** The first provider returned repeated 503 and 429 errors and had a small daily quota. We added retries, saved every output as it was generated, and finally switched provider. Keeping the model call in one function made that switch small.
