@@ -4,7 +4,7 @@
 
 The University Student Retention & Advisory Dashboard uses the Groq-hosted openai/gpt-oss-20b model to generate supportive academic guidance based on supervised learning predictions, available student features, and clustering profiles when available.
 
-Two prompt templates were designed for different users: academic advisors and students. Both templates use the same structured input data but differ in their intended audience, tone, level of detail, and recommended actions.
+Two prompt templates were designed for different users: academic advisors and students. Both templates use the same underlying student academic record, but the information provided to each template differs. The advisor template receives predictions, probabilities, and a filtered cluster profile, while the student template excludes these details to protect student privacy. The templates also differ in their tone, level of detail, and recommended actions.
 
 ## 2. Template 1: Advisor Briefing
 
