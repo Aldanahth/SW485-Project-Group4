@@ -1,11 +1,11 @@
 Student ID,Template,Sensitive terms BEFORE,Sensitive terms AFTER,Words before,Words after
-2340,advisor,none,none,198,169
-2340,student,none,none,173,122
-2499,advisor,"debtor, special needs, age",none,225,120
-2499,student,none,none,133,158
-3462,advisor,debtor,none,186,170
-3462,student,none,none,145,140
-1686,advisor,none,none,155,134
-1686,student,none,none,155,134
-730,advisor,debtor,none,220,150
-730,student,debtor,none,133,125
+2340,advisor,none,none,198,157
+2340,student,none,none,173,132
+2499,advisor,"debtor, special needs, age",none,225,138
+2499,student,none,none,133,124
+3462,advisor,debtor,none,186,122
+3462,student,none,none,145,130
+1686,advisor,none,none,155,152
+1686,student,none,none,155,142
+730,advisor,debtor,none,220,126
+730,student,debtor,none,133,113
