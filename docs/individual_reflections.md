@@ -168,12 +168,19 @@ _Generative AI: Model Setup, Prompt Templates and Documentation_
 
 #### What I Learned
 
-_To be added._
+During Phase 2, I learned how Generative AI can support an academic advisory dashboard by transforming prediction results and student academic information into clear, actionable briefings. I gained a better understanding of prompt engineering and how the structure of advisor and student templates affects the relevance, clarity, and safety of generated responses.
+
+I also learned the importance of protecting student privacy by limiting the information sent to the language model and avoiding unnecessary sensitive attributes. Reviewing the evaluation outputs helped me understand why generated recommendations must be checked for unsupported assumptions and why human review is necessary before using them in academic advising.
+
+Working on the Generative AI notebook and documentation improved my understanding of the Groq API integration, the evaluation process, and how to document model choices and results clearly.
 
 #### Challenges I Faced
 
-_To be added._
+One challenge was reviewing the transition to the Groq-hosted model and making sure the notebook, dependencies, and documentation consistently reflected the final implementation rather than earlier plans.
 
+Another challenge was identifying privacy and reliability issues in the generated outputs. Some responses included sensitive information or assumptions not supported by the student data, so I reviewed the prompt templates and safeguards to encourage recommendations based only on relevant academic information.
+
+I also found it challenging to keep the notebook, prompt design rationale, evaluation results, and project documentation consistent while coordinating updates with the rest of the team. This taught me the importance of careful review, clear documentation, and teamwork when integrating Generative AI into a larger project.
 ---
 
 ### يسرى ال هلال

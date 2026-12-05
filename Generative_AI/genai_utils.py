@@ -121,17 +121,36 @@ def generate_briefing(
       # Data minimisation: only approved academic fields are ever sent to the model.
     safe_student = {k: v for k, v in dict(student).items() if k in ALLOWED_STUDENT_FIELDS}
     if isinstance(top_features, dict):
-        top_features = {k: v for k, v in top_features.items() if k in ALLOWED_STUDENT_FIELDS}
+        top_features = {
+            k: v for k, v in top_features.items()
+            if k in ALLOWED_STUDENT_FIELDS
+        }
+    else:
+        top_features = {}
+
+    # Only academic cluster statistics may be sent to the model.
+    if isinstance(cluster_profile, dict):
+        typical = cluster_profile.get("typical_student", {})
+        allowed_cluster_fields = {
+            "average_units_enrolled_1st_sem",
+            "average_units_approved_1st_sem",
+            "average_units_credited_1st_sem",
+            "average_grade_1st_sem",
+        }
+        cluster_profile = {
+            "cluster_id": cluster_profile.get("cluster_id"),
+            "academic_indicators": {
+                k: v for k, v in typical.items()
+                if k in allowed_cluster_fields
+            } if isinstance(typical, dict) else {},
+        }
+    else:
+        cluster_profile = None
 
     if template_name == "student":
-        # Students must never see risk labels or probabilities, so they are not sent to the model at all.
         prediction = "not provided"
         probs = None
-        if isinstance(cluster_profile, dict):
-            cluster_profile = {
-                key: value for key, value in cluster_profile.items()
-                if key in ("description", "suggested_support")
-            }
+        cluster_profile = None
 
     student_data = {
         "student": safe_student,
@@ -206,4 +225,5 @@ def generate_briefing(
     if not text:
         raise RuntimeError("The model returned an empty response.")
 
-    return text.strip()
+    words = text.strip().split()
+    return " ".join(words[:160])

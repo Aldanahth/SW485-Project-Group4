@@ -89,7 +89,7 @@ The resulting preprocessed dataset is saved in `Dataset/preprocessed_data.csv`. 
 
 ## Phase 1: Supervised Learning
 
-The supervised learning work is documented in `Phase1_Supervised_Learning.ipynb`.
+The supervised learning work is documented in `Supervised_Learning/Phase1_Supervised_Learning.ipynb`.
 
 Two models were trained and tuned on the shared preprocessed dataset using the same train/test split, `random_state=42`, 5-fold stratified cross-validation, macro F1 as the tuning metric, and `class_weight="balanced"`:
 
@@ -179,6 +179,7 @@ SW485-Project-Group4/
 │   ├── preprocessed_data.csv
 │   └── dataset_info.txt
 ├── Supervised_Learning/
+│   ├── Phase1_Supervised_Learning.ipynb
 │   ├── Phase2_RF_Pipeline.ipynb  # builds and verifies rf_pipeline.joblib
 │   ├── rf_pipeline_utils.py      # preprocessing used by rf_pipeline.joblib
 │   ├── models/               # saved tuned models and rf_pipeline.joblib
@@ -201,7 +202,6 @@ SW485-Project-Group4/
 │   ├── peer_review.md            # peer reviews between team members
 │   └── meeting_notes.md          # team meetings, decisions, and action items
 ├── Phase1_Data_Exploration.ipynb
-├── Phase1_Supervised_Learning.ipynb
 ├── app.py
 ├── dashboard_utils.py
 ├── requirements.txt
@@ -246,9 +246,11 @@ AI tools were used only as supporting resources during the project. The team mem
 
 **ChatGPT (OpenAI) — الدانة ال ثنيان:**
 
-ChatGPT was used to assist with documentation drafting, language refinement, reviewing exploratory data analysis findings, and providing code suggestions and debugging assistance for the missing-values visualization.
+**Phase 1:** ChatGPT was used to review documentation, clarify EDA findings, and suggest improvements to the missing-values visualization.
 
-الدانة reviewed the AI-assisted suggestions, checked the documentation against the project's notebooks and evaluation results, and made the necessary corrections. She remains responsible for the accuracy of her contributions.
+**Phase 2:** ChatGPT was used to review the Generative AI notebook, prompt templates, privacy safeguards, evaluation documentation, and wording of the reflection and meeting notes.
+
+All suggestions were reviewed and applied by الدانة as appropriate. She remains responsible for her work and its accuracy.
 
 **Claude (Anthropic) — ساره الجبرين:**
 
