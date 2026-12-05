@@ -130,6 +130,8 @@ To install the documented dependencies, run:
 
 Different library versions, especially scikit-learn, may lead to different tuned hyperparameters and evaluation results.
 
+**Known limitation:** the Phase 2 clustering model (`Unsupervised_Learning/outputs/cluster_model.joblib`) was saved in a later Google Colab session that used scikit-learn 1.9.1, while `requirements.txt` pins 1.6.1, the version used for the supervised models. Loading the clustering model with 1.6.1 may show an `InconsistentVersionWarning`; the model still assigns the same clusters in the dashboard. Saving it again with scikit-learn 1.6.1 (together with `cluster_profiles.json` and `cluster_labels_both_algorithms.csv`, so the cluster numbers stay matched) is left as a follow-up step.
+
 ## Phase 2: Unsupervised Learning
 
 The clustering work is documented in `Unsupervised_Learning/Phase2_Unsupervised_Learning.ipynb`. The class label was removed before clustering, and two algorithms were compared on the same preprocessed features:
