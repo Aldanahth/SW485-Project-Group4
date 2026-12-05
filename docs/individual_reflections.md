@@ -242,11 +242,25 @@ _Dashboard: Random Forest Pipeline and Student Simulator_
 
 #### What I Learned
 
-_To be added._
+In Phase 1, I trained the Random Forest on the preprocessed dataset. In Phase 2, I learned that a trained model is not enough for a real application. The dashboard receives raw values, such as a grade of 13.5, but the model expects 102 scaled and one-hot encoded columns. I learned to join the preprocessing and the model in one scikit-learn `Pipeline`, so the dashboard can send a raw student record and get a prediction. To do this, I had to understand every preprocessing step from Phase 1, including the rare-category grouping and how `academic_progress` is calculated for students with zero enrolled units.
+
+I also learned that "it works" is not the same as "it matches". My task was to make sure the pipeline gives the same results as Phase 1, so I added checks that compare the pipeline's features and test-set predictions with Phase 1 and save the file only if they are identical. The first version did not match, even though the features were the same. The reason was the order of the training rows: Random Forest draws random samples of rows for each tree, so a different row order gives a different model. This showed me how small details affect reproducibility.
+
+Building the Student Simulator taught me to think about the user and about realistic inputs. The suggested design had an attendance slider, but the dataset has no attendance column, so I used academic progress, as the team had agreed in Phase 1. I also made the sliders follow the patterns in the data. For example, a student with no passed units has a grade of 0, so the GPA slider only appears after at least one unit is passed. I also added a warning when the prediction is Enrolled, because it is the weakest class, so advisors do not treat every prediction as certain.
+
+Finally, I learned how my work depends on my teammates' work. The simulator uses the cluster model and profiles from the clustering part, and other pages load my pipeline, so the shared file names and formats had to stay exactly as agreed.
 
 #### Challenges I Faced
 
-_To be added._
+1. **Matching Phase 1 exactly:** The pipeline's predictions were different at first. I found that Phase 1 fitted the preprocessing on the training rows in their split order but trained the Random Forest on the rows in their original order, so I fitted each step the same way.
+
+2. **Library versions:** Random Forest results changed between scikit-learn versions, so I ran the pipeline notebook in Google Colab with the version in `requirements.txt` to get the same numbers as Phase 1.
+
+3. **Loading the saved pipeline in other files:** The pipeline uses a custom preprocessing class, so any page that loads it must be able to import `Supervised_Learning/rf_pipeline_utils.py`. This is why the app has to be run from the repository root.
+
+4. **Running the dashboard for the first time:** I had to set up Streamlit on my computer and learn how to run and test the page. At one point the sliders moved but the results did not update, because the app had stopped running, and I learned to check the terminal.
+
+5. **The deadline:** The pipeline was the first deliverable in the Phase 2 timeline, and other members depended on it. I delivered it one day after its deadline. Next time, I would check which files I need from Phase 1 (such as the raw data and the preprocessing notebook) at the very start, so a dependency like this is not delayed.
 
 ---
 
