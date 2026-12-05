@@ -5,8 +5,8 @@ pandas==2.2.3
 scikit-learn==1.6.1
 scipy==1.16.3
 seaborn==0.13.2
-streamlit
-altair
-openai
-textstat
-python-dotenv
+streamlit==1.67.0
+altair==6.3.0
+openai==3.65.0
+textstat==0.7.13
+python-dotenv==1.2.4

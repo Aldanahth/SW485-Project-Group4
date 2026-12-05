@@ -277,11 +277,24 @@ _Dashboard: Main App, Cohort Clusters, AI Briefings and Deployment_
 
 #### What I Learned
 
-_To be added._
+In Phase 1, I trained a model inside a notebook. In Phase 2, I learned that putting models in front of a user is a separate job. The dashboard had to load my teammates' outputs (Aryam's `rf_pipeline.joblib`, Najd's cluster model and profiles, and Aldanah's `genai_utils.py`) and make them work together on the same data. I learned to build on shared files without changing them, and to write one shared module, `dashboard_utils.py`, so every page reads the data, the model, and the filters in the same way.
+
+I learned that a KPI can be correct and still misleading. A dropout rate calculated from a group of only a few students looks as reliable as one calculated from hundreds, so I added the number of students to every bar and hid groups with fewer than 10 students by default. I also scored only the 885 test students from the Phase 1 split, because showing the model's predictions on students it was trained on would make it look better than it is.
+
+Working on the AI Briefings page taught me that privacy is a design decision. The model does not need the full student record, so the page sends only an allow-list of academic fields and leaves out sensitive data such as debtor status, age, and nationality. I also learned to call the API only when the user clicks the button and to keep the result in `st.session_state`, because Streamlit reruns the whole page on every click and could otherwise use up the free quota. Sarah later reviewed the page and strengthened the safe fields and error handling, which showed me the value of a second review on anything that sends data to an external model.
+
+Finally, I learned that "it works on my laptop" is not enough for deployment. The cloud installs exactly what `requirements.txt` says, so every library must be pinned, and scikit-learn has to stay at 1.6.1 because the saved models were created with it. I also learned to keep the API key out of the repository and pass it through Streamlit secrets.
 
 #### Challenges I Faced
 
-_To be added._
+1. **Connecting three teammates' work:** My pages depended on the pipeline, the cluster model and profiles, and `genai_utils.py`. I had to follow the agreed file names and formats exactly, and update my pages when those files changed.
+
+
+2. **Missing libraries and unpinned versions:** When I prepared the deployment, I found that `openai`, `textstat`, and `python-dotenv` were not installed in my environment and had no versions in `requirements.txt`. I installed them, tested the AI Briefings page, and pinned every version so the cloud would install the same ones.
+
+3. **Handling the API key safely:** The first time I tested the briefings locally, the page showed "GROQ_API_KEY is missing" because the `.env` file is not in the repository. I created it locally, and connected the page to Streamlit secrets so the same code works in the cloud without the key ever being committed.
+
+4. **Writing honest labels:** Each chart needed a caption that says what it shows and what it does not show, for example that the rates are associations and not causes, and that the AI text must be reviewed by an advisor before it is used.
 
 ---
 

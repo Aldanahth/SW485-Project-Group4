@@ -217,20 +217,25 @@ The evaluation is complete, fair, and consistent with the numbers in the README.
  
 #### What was checked
  
-_To be added._
- 
+- I read Sections 1.1, 2, 3.1, 5.1 and 6.1 of the clustering notebook and checked the printed outputs against the text.
+- I checked `cluster_profiles.json` and `cluster_labels_both_algorithms.csv` against `Dataset/data.csv`, because the dashboard loads them directly.
+- I tested the saved files in the running dashboard: `cluster_model.joblib` assigns students to segments on the Student Simulator and AI Briefings pages, and the Cohort Clusters page shows the same sizes and dropout rates as the notebook (724 / 79.6%, 291 / 24.7%, 3,409 / 22.7%).
+- I loaded `cluster_model.joblib` in our pinned environment (scikit-learn 1.6.1) to check which version it was saved with. 
 #### What works well
  
-_To be added._
- 
+- **No outcome information is used to build the clusters:** `Target` and `split` are removed before clustering, and the true outcomes are used only afterwards to describe the clusters.
+- **The choice of k is honest and well argued:** the table shows that k = 2 has the highest silhouette (0.305), and the text explains why k = 3 was chosen instead: it reveals a group with about 80% dropout, while the riskiest group at k = 2 has only 33%.
+- **The cluster names do not depend on the cluster numbers:** each name is chosen from the cluster's characteristics (fewest approved units, most credited units), with an assertion that the three names go to three different clusters. This made it safe for the dashboard to show names instead of numbers.
+- **The saved files are correct and ready to use:** the notebook checks that the saved pipeline gives the same cluster as the notebook for all 4,424 students, and every field the dashboard reads is present in `cluster_profiles.json`.
+- **The model accepts a raw student record:** combining Aryam's preprocessing with K-Means in one pipeline meant the dashboard could call `predict()` on a row from `data.csv` without any extra code.
+- **The integration test avoids leakage:** K-Means is re-fitted inside every fold on the training part only, and the conclusion (macro F1 0.698 without and 0.697 with the cluster label) is stated without overclaiming. 
 #### Suggestions for improvement
  
-_To be added._
- 
+1. **scikit-learn version of the saved model:** `cluster_model.joblib` was saved with scikit-learn 1.9.1, while `requirements.txt` pins 1.6.1 for the dashboard and the deployed app. Loading it in 1.6.1 shows an `InconsistentVersionWarning`. The model still predicts correctly in the dashboard, but saving it again with 1.6.1 (and saving the profiles and labels files in the same run, so the cluster numbers stay matched) would remove the warning and the risk.
+2. **Record the library version in the notebook:** Section 6.1 notes that its Random Forest numbers differ slightly from Phase 1 because of the scikit-learn version. Printing the version at the start of the notebook would make this easier to check. 
 #### Overall
  
-_To be added._
- 
+The K-Means part is correct, leakage-free, and clearly explained, and the saved model and profiles worked in the dashboard without changes. The main remaining step is to save the model again with the pinned scikit-learn version. 
 ---
  
 ### Peer Review: Agglomerative Clustering and Algorithm Comparison

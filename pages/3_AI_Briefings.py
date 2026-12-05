@@ -1,5 +1,6 @@
 """At-risk students list + AI advising briefing for the selected student."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -41,6 +42,13 @@ TEMPLATE_CHOICES = {
 
 st.set_page_config(page_title="AI Advising Briefings", page_icon="🧠", layout="wide")
 st.title("🧠 AI Advising Briefings")
+
+# On Streamlit Cloud the key lives in Secrets; locally it comes from .env.
+if not os.getenv("GROQ_API_KEY"):
+    try:
+        os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
+    except Exception:
+        pass
 
 
 @st.cache_resource
