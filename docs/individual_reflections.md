@@ -1,14 +1,22 @@
 # Individual Reflections
 
-Each team member reflects below on what she learned and the challenges she faced during Phase 1.
+Each team member reflects below on what she learned and the challenges she faced in each phase of the project.
+
+## Contents
+
+- [Phase 1](#phase-1)
+- [Phase 2](#phase-2)
 
 ---
 
-## الدانة ال ثنيان
+## Phase 1
+
+
+### الدانة ال ثنيان
 
 _Data Inspection & Repository Management_
 
-### What I Learned
+#### What I Learned
 
 I learned that understanding the dataset is an important first step before starting any analysis. I used Python to check the number of rows and columns, the data types, and basic statistics, which gave me a clear idea of what the dataset contains and how it is organized.
 
@@ -20,17 +28,17 @@ Working with GitHub also developed my existing skills. Although I had used it be
 
 Overall, this project improved my Python skills and helped me understand the importance of data inspection, clear documentation, and teamwork. I feel more confident working with datasets and managing my contribution to a group project.
 
-### Challenges I Faced
+#### Challenges I Faced
 
 One challenge was making sure that the notebook ran correctly and that all the results were saved after making changes. I also needed to keep the GitHub repository organized and make sure the README matched the project files. These experiences helped me become more careful when reviewing my work and managing updates.
 
 ---
 
-## يسرى ال هلال
+### يسرى ال هلال
 
 _Exploratory Data Analysis_
 
-### What I Learned
+#### What I Learned
 
 Before this project, I thought that if a column contained numbers, I could simply treat it as a number. I learned that some columns, such as Course, use numbers only as labels, so I now check what each column really means before working with it.
 
@@ -42,7 +50,7 @@ The prediction-timing issue made me think about how the system would work in rea
 
 Finally, I learned how helpful teamwork can be. My teammates found mistakes that I had not noticed, and fixing them made our work much better.
 
-### Challenges I Faced
+#### Challenges I Faced
 
 1. **Identifying the real type of each feature:** At first, all columns looked numeric, but many of them, such as `Course` and `Application mode`, are codes for categories. I had to separate the features into continuous, binary, and categorical groups and choose a suitable chart for each group.
 
@@ -58,11 +66,11 @@ Finally, I learned how helpful teamwork can be. My teammates found mistakes that
 
 ---
 
-## نجد الغانم
+### نجد الغانم
 
 _Data Preprocessing_
 
-### What I Learned
+#### What I Learned
 
 I learned how to decide which data a model should use, and that every choice is a trade-off. Our system is meant to help academic advisors warn students early. The dataset records six results for each of the two semesters: credited, enrolled, evaluated, and approved units, the grade, and units without evaluation. The second-semester results would make the model more accurate, but they only exist after the second semester ends, which is too late for an early warning. As a team, we compared the options, decided not to use the second-semester data, and chose to warn the advisor at the end of the first semester. I then cleaned the data to match that decision.
 
@@ -70,17 +78,17 @@ I also learned how to adapt when the data does not match the plan. The suggested
 
 Finally, I learned that a number does not always mean a quantity. Codes such as Course are labels, not measurements, so they need different handling from real numbers.
 
-### Challenges I Faced
+#### Challenges I Faced
 
 One challenge was deciding which features were available at the first-semester prediction point, since second-semester information could not be used. I also had to handle students with zero enrolled units when calculating academic progress. Making sure that encoding, scaling, and other preprocessing steps used training data only helped me understand how to prevent data leakage.
 
 ---
 
-## اريام الركيان
+### اريام الركيان
 
 _Random Forest Model_
 
-### What I Learned
+#### What I Learned
 
 Before this project, I thought that training a machine learning model was simply a matter of running a few lines of code with default settings. I learned that proper hyperparameter tuning with GridSearchCV, and choosing the right evaluation metric, such as macro F1 instead of basic accuracy, is essential for measuring the performance of all classes fairly, especially when predicting multi-class student outcomes like Dropout, Enrolled, and Graduate.
 
@@ -92,17 +100,17 @@ I also learned how important version control and clean collaboration are. Managi
 
 Finally, I learned how valuable teamwork and code alignment can be. Discussing our approach with teammates helped us catch small pipeline details early and made our final modeling phase more robust.
 
-### Challenges I Faced
+#### Challenges I Faced
 
 Choosing hyperparameters was challenging because testing more combinations increased the training time, while several settings gave very similar scores. Predicting the Enrolled class was also difficult even after tuning. These results taught me to look beyond overall accuracy and interpret model performance carefully.
 
 ---
 
-## جمانة العنزي
+### جمانة العنزي
 
 _Second Classification Model_
 
-### What I Learned
+#### What I Learned
 
 Before this project, I thought that building a machine learning model was mostly about choosing an algorithm, training it, and checking its accuracy. I learned that there is much more to it, especially when predicting student outcomes across three classes: Dropout, Enrolled, and Graduate.
 
@@ -116,19 +124,17 @@ One of the most important lessons was that a higher score does not automatically
 
 Finally, I learned that teamwork is essential in machine learning projects. Each member is responsible for a different part, but the parts must fit together, and discussing the findings as a team leads to a more reliable decision-support system. Machine learning is not only about writing code; it is also about making thoughtful decisions and understanding what the results mean.
 
-### Challenges I Faced
+#### Challenges I Faced
 
 One challenge was choosing a regularization setting because different values of C produced almost the same cross-validation scores. I also had to use the same preprocessed data and train/test split as Random Forest to keep the comparison fair. Balancing precision and recall for the Enrolled class helped me understand the trade-offs between evaluation metrics.
 
 ---
 
-
-
-## ساره الجبرين
+### ساره الجبرين
 
 _Model Evaluation & Comparison_
 
-### What I Learned
+#### What I Learned
 
 My part was to evaluate and compare the Random Forest and Logistic Regression models. The main lesson was that accuracy alone is misleading when one class is small: *Enrolled* is only about 18% of the students, so I used macro F1 as the main metric and looked at precision, recall, and F1 for each class. The confusion matrices, the ROC curves, and the Precision-Recall curves showed that Dropout and Graduate are separated well, while Enrolled is the class the models mix up most.
 
@@ -136,7 +142,7 @@ I also learned the difference between cross-validation on the training data and 
 
 Finally, I learned that the best model is not decided by one number. The recommendation also depends on what the final system needs, such as class probabilities and feature importances for the dashboard, and on the trade-off between accuracy and interpretability.
 
-### Challenges I Faced
+#### Challenges I Faced
 
 1. **The Enrolled class:** Both models performed worst on *Enrolled*, so I had to explain why it is hard to predict after the first semester, and not only report the low F1 score.
 
@@ -148,8 +154,108 @@ Finally, I learned that the best model is not decided by one number. The recomme
 
 Next time, I would agree on library versions and on the shared evaluation function earlier, so the results are the same on every machine.
 
-### Use of AI Tools
+#### Use of AI Tools
 
 Claude (Anthropic) was used as a supporting tool to help verify parts of my work. I reviewed the content and checked the results myself, and I am responsible for their accuracy.
 
 ---
+
+## Phase 2
+
+### الدانة ال ثنيان
+
+_Generative AI: Model Setup, Prompt Templates and Documentation_
+
+#### What I Learned
+
+_To be added._
+
+#### Challenges I Faced
+
+_To be added._
+
+---
+
+### يسرى ال هلال
+
+_Unsupervised Learning: Agglomerative Clustering, Algorithm Comparison, Cluster Visualizations, Integration Strategy_
+
+#### What I Learned
+
+Since I only worked on exploratory analysis in Phase 1, this was actually my first time building a machine learning component from scratch. The biggest takeaway for me was that picking a clustering algorithm is all about the shape of your data, not just what sounds popular. Our dataset has 102 features, and most of them are 0/1 one-hot encoded columns. Because of that, Gaussian Mixture Models didn't fit well (since they assume Gaussian distributions), and DBSCAN struggled because distances start looking pretty much the same across so many binary dimensions. When I tested GMM, its silhouette score was noticeably lower than Agglomerative clustering, which helped me base our choice on actual evidence rather than just theory.
+
+I also realized that choosing the number of clusters (k) is a practical decision, not just a math problem. Technically, k = 2 gave the highest silhouette score, but it only split off a tiny group of around 320 students, which isn't very helpful for academic advisors. Switching to k = 3 revealed a distinct group with roughly an 80% dropout rate, which is way more useful for an early-warning system. It taught me that it's better to openly explain why we didn't follow the "highest score" rule instead of trying to work around it.
+
+Comparing K-Means and Agglomerative clustering also showed me how to look at metrics together rather than in isolation. Their Silhouette, Davies-Bouldin, and WCSS scores were nearly identical, and an Adjusted Rand Index of 0.95 showed that they were finding almost the exact same student groups. Meanwhile, BCubed highlighted an important limitation: the clusters group students by their overall profile, not by whether they drop out, so they can't replace our Random Forest model. Instead, their real value is helping us explain and segment the student population.
+
+Another big lesson was that the "best" model for a real system isn't always the one with the prettiest evaluation metrics. Even though both algorithms performed similarly, K-Means can assign a brand-new student to a cluster on the fly using `predict()`, whereas Agglomerative clustering can't. That practical constraint is the exact reason we went with K-Means for the dashboard.
+
+Working on the visualizations helped me see that PCA and t-SNE answer two very different questions: PCA shows the big-picture structure, while t-SNE does a much better job separating nearby groups, so using both gave a clearer view. When it came to integrating everything, testing showed that feeding the cluster labels into the Random Forest didn't boost its accuracy, so we pivoted and used the clusters for dashboard segmentation and personalizing the AI briefings instead.
+
+Finally, I learned how important it is to be precise with wording. In my first draft, I wrote that k = 3 had "almost the same silhouette" as k = 2, until my teammate Najd caught it and pointed out the actual numbers (0.195 vs. 0.276). Just like in Phase 1, it was a good reminder to double-check that every single sentence matches the real outputs.
+
+#### Challenges I Faced
+
+1. **Collaborating on a single notebook on GitHub:** Having two people edit the same `.ipynb` file at the same time is an easy way to run into merge conflicts. To avoid overwriting each other's work, Najd and I agreed on a clear workflow: her sections went first and mine followed, using structured placeholders so we could work smoothly without stepping on each other's toes.
+
+2. **Getting a modest silhouette score (around 0.2):** At first, seeing a 0.2 felt discouraging and looked like a weak result. After digging into it, I learned this is actually pretty normal for high-dimensional one-hot encoded data, and the clusters were still genuinely meaningful because their underlying profiles and dropout rates were so distinct.
+
+3. **Dealing with different library versions:** My initial run used a newer version of scikit-learn than Google Colab had installed. To make sure everything was reproducible, I re-ran the entire notebook in Colab using Restart & Run All and went back through my write-up to verify that every number still matched the fresh outputs.
+
+4. **Translating cluster stats into plain language:** Turning raw feature averages into labels an advisor can immediately grasp, like "regular students," "mature credited students," and "no-progress students," took a few tries. I had to keep cross-checking every description against the profile table to make sure the summaries stayed accurate without overcomplicating them.
+
+---
+
+### نجد الغانم
+
+_Unsupervised Learning: K-Means Clustering, Cluster Profiles and Integration Test_
+
+#### What I Learned
+
+_To be added._
+
+#### Challenges I Faced
+
+_To be added._
+
+---
+
+### اريام الركيان
+
+_Dashboard: Random Forest Pipeline and Student Simulator_
+
+#### What I Learned
+
+_To be added._
+
+#### Challenges I Faced
+
+_To be added._
+
+---
+
+### جمانة العنزي
+
+_Dashboard: Main App, Cohort Clusters, AI Briefings and Deployment_
+
+#### What I Learned
+
+_To be added._
+
+#### Challenges I Faced
+
+_To be added._
+
+---
+
+### ساره الجبرين
+
+_Generative AI: Testing, Evaluation, Template Selection and Ethics_
+
+#### What I Learned
+
+_To be added._
+
+#### Challenges I Faced
+
+_To be added._
