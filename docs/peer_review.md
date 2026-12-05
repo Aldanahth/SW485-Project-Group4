@@ -265,19 +265,26 @@ _To be added._
  
 #### What was checked
  
-_To be added._
+- I read Sections 1 and 2 of `Generative_AI/Phase2_Generative_AI.ipynb`, together with their saved outputs.
+- I read `Generative_AI/genai_utils.py` line by line and compared the two prompt templates with the notebook text and with `prompt_design_rationale.md`.
+- I checked the notebook's claim that second-semester columns, the Target label and sensitive fields are excluded before anything is sent to the model. I compared it with the allow-list in `pages/3_AI_Briefings.py`.
+- I compared the library list in the notebook with `requirements.txt`.
  
 #### What works well
  
-_To be added._
+- **One clear interface.** All model calls go through `generate_briefing(...)` with a single `template` argument. This is why the model could be switched to Groq without changing the rest of the project.
+- **The notebook is safe to run.** Every code cell in Sections 1 and 2 is offline. It prints the exact templates the app uses, shows a synthetic example instead of a real student, and does not display the API key.
+- **Strong safety instructions.** The code adds rules to both templates. The model must not treat features as causes, and it must not invent attendance or fee balances. Tuition not up to date must be reported only as that status, and zero evaluations must not be read as absence. Cluster details must not be invented when `cluster_profile` is `None`. The rules are specific and match the data, for example the tuition and evaluations cases.
+- **The claim about excluded data is true.** The notebook says sensitive fields, the Target and second-semester columns must be excluded upstream. The app does this with `ALLOWED_STUDENT_FIELDS`.
+- **Honest documentation.** The rationale file names its limits: predictions can be wrong, importance is not causation, and a human must review the output. The Lessons Learned section reports real problems instead of hiding them.
  
 #### Suggestions for improvement
  
-_To be added._
+No major improvements are needed. One minor note: a few lines of wording from an earlier version (in Section 1.3 and the library list) could be updated to match the current Groq setup.
  
 #### Overall
  
-_To be added._
+The Generative AI setup is clear, safe to run and well documented, and the safety rules are specific to this dataset. The component is complete and ready to be used by the rest of the project.
  
 ---
  
