@@ -14,7 +14,7 @@ Two prompt templates were designed for different users: academic advisors and st
 
 **Design Rationale:** Academic advisors need concise, evidence-based information to prioritize support. This template uses a structured, professional style and requests a summary of predicted status, relevant academic indicators, available cluster characteristics, and two to three practical interventions.
 
-**Prompt Structure:** The template receives `{student}`, `{prediction}`, `{probs}`, `{top_features}`, and `{cluster_profile}`. It instructs the model to use only the provided evidence, distinguish predictions from facts, and avoid unsupported assumptions.
+**Prompt Structure:** The student template receives filtered academic information but excludes the predicted status, class probabilities, and cluster profile. It requests a warm tone, accessible language, and approximately two to three realistic support suggestions.
 
 
 **Actual Evaluation Case 4 — Input Summary:**
@@ -132,7 +132,7 @@ The prompts instruct the model to use only supplied student information, avoid f
 
 Global feature importance must not be treated as an individual explanation or evidence of causation. For example, a tuition status that is not up to date does not prove a specific outstanding balance, and zero recorded evaluations does not prove student absence.
 
-The dashboard uses information available at the early prediction stage and excludes second-semester features and the actual target label from the student information sent to the model. Since 5 December 2026, `generate_briefing()` also keeps only an allow-list of academic fields (`ALLOWED_STUDENT_FIELDS`), so demographic, health, family and financial-status fields never reach the model. For the `student` template, the predicted status, the probabilities and the cluster profile are not sent either, and the `advisor` template receives only the cluster number and four first-semester averages.Both templates now forbid sensitive attributes and cap the length at 160 words.
+The dashboard uses information available at the early prediction stage and excludes second-semester features and the actual target label from the student information sent to the model. Since 5 December 2026, `generate_briefing()` also keeps only an allow-list of academic fields (`ALLOWED_STUDENT_FIELDS`), so demographic, health, family and financial-status fields never reach the model. For the `student` template, the predicted status, the probabilities and the cluster profile are not sent either, and the `advisor` template receives only the cluster number and four first-semester averages. Both templates now forbid sensitive attributes and cap the length at 160 words.
 
 Cluster information is used only when a valid cluster profile is available. If the profile is unavailable, the model must not invent cluster membership or characteristics.
 
@@ -159,7 +159,7 @@ The evaluation highlighted limitations related to sensitive information, unsuppo
 
 1. **Provider reliability matters as much as prompt quality.** The first provider returned repeated 503/429 errors and a 20-requests-per-day free-tier limit, which blocked evaluation close to the deadline. We switched to Groq (`openai/gpt-oss-20b`) through the OpenAI-compatible endpoint. Keeping the model call inside one function (`generate_briefing` in `genai_utils.py`) made the switch a small change.
 2. **Save outputs as you generate them.** Writing each result to `raw_outputs.json` immediately meant a failed call never cost us the earlier ones, and the metrics could be re-run without calling the API again.
-3. **Reasoning models need a token budget.** `gpt-oss-20b` returned empty text when its hidden reasoning used the whole budget. Setting `reasoning_effort="low"`, `max_completion_tokens=2048`, and retrying on empty responses fixed it.
+3. **Reasoning models need a token budget.** `gpt-oss-20b` returned empty text when its hidden reasoning used the whole budget. Setting `reasoning_effort="low"` and `max_completion_tokens=2048` reduced empty responses. The application raises an error if the model returns empty content.
 4. **Prompts do not guarantee safety.** Even with instructions not to over-claim, some outputs repeated sensitive fields (debtor status, special educational needs, age) and one told a student directly that they were a debtor. The fix belongs in code: pass the model only an allow-list of fields instead of the whole student record. After we did this, sensitive terms dropped from 4 of 10 outputs to 0 of 10.
 5. **The model invents explanations when the data is thin.** Outputs sometimes added circumstances that were never in the input (for example work or family commitments). Prompts should say "use only the provided data" and the advisor must review the text before it is used.
 6. **Automatic metrics are only a guide.** Word counts, keyword alignment, readability, and the simulated rating are useful for comparing templates, but the keyword metric is biased against the shorter student template by design. Metrics also had bugs of their own (hyphen splitting inflated word counts; the sensitive-word list missed some terms), so we checked them by reading the outputs.
