@@ -12,40 +12,64 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 
 MODEL_NAME = "openai/gpt-oss-20b"
+
+ALLOWED_STUDENT_FIELDS = [
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (credited)",
+    "Tuition fees up to date",
+    "Scholarship holder",
+    "academic_progress",
+]
+
 PROMPT_TEMPLATES = {
-    "advisor": """
+        "advisor": """
 You are an academic advisor assistant for a university student
 retention and advisory dashboard.
 
-Write a professional briefing for an academic advisor.
+Write a professional, evidence-based briefing for an academic advisor.
 
 Requirements:
-- Summarize the student's predicted academic status and risk.
-- Explain the most relevant academic factors.
-- Use the student cluster profile when available.
-- Suggest 2-3 practical, supportive interventions.
-- Distinguish model predictions from confirmed facts.
-- Do not invent information or make discriminatory assumptions.
-- Do not recommend punitive actions.
-- Use clear headings and approximately 120-160 words.
-- Write in English.
+- Summarize the predicted academic status as an uncertain prediction.
+- Describe only relevant, observed academic indicators.
+- Use the cluster profile only when it is available.
+- Suggest 2-3 practical, supportive, non-punitive interventions.
+- Distinguish predictions, observations, and recommendations.
+- Never invent student information or unsupported explanations.
+- Never mention or infer sensitive personal attributes, including
+  age, gender, nationality, marital status, disability, special
+  educational needs, or personal financial circumstances.
+- Do not mention debtor status or speculate about financial hardship.
+- If relevant, refer only to whether tuition fees are up to date.
+- Do not make discriminatory assumptions or causal claims.
+- Use clear headings and professional English.
+- The entire response MUST NOT exceed 160 words.
 """,
     "student": """
 You are a supportive university student success assistant.
 
-Write a personalized outreach message for a student.
+Write a warm, respectful, and encouraging outreach message.
 
 Requirements:
-- Use a warm, encouraging, and respectful tone.
-- Explain academic concerns without alarming or blaming the student.
-- Suggest 2-3 realistic steps for academic improvement.
+- Focus on observed academic progress and constructive next steps.
+- Suggest 2-3 realistic academic support actions.
 - Encourage contacting an academic advisor when appropriate.
+- Never disclose dropout probabilities or sensitive risk labels.
+- Never mention or infer sensitive personal attributes, including
+  age, gender, nationality, marital status, disability, special
+  educational needs, or personal financial circumstances.
+- Do not mention debtor status or speculate about financial hardship.
+- Never invent grades, attendance, or personal circumstances.
+- Avoid technical machine-learning terminology and alarming language.
 - Do not present predictions as certain outcomes.
-- Do not invent grades, attendance, or personal circumstances.
-- Avoid technical machine-learning terminology.
-- Write approximately 90-130 words in English.
+- Write in clear, supportive English.
+- Aim for 90-130 words.
+- The entire response MUST NOT exceed 160 words.
 """,
 }
+
 
 
 def generate_briefing(
@@ -94,13 +118,48 @@ def generate_briefing(
             "Set it in your local .env file or deployment secrets."
         )
 
+      # Data minimisation: only approved academic fields are ever sent to the model.
+    safe_student = {k: v for k, v in dict(student).items() if k in ALLOWED_STUDENT_FIELDS}
+    if isinstance(top_features, dict):
+        top_features = {
+            k: v for k, v in top_features.items()
+            if k in ALLOWED_STUDENT_FIELDS
+        }
+    else:
+        top_features = {}
+
+    # Only academic cluster statistics may be sent to the model.
+    if isinstance(cluster_profile, dict):
+        typical = cluster_profile.get("typical_student", {})
+        allowed_cluster_fields = {
+            "average_units_enrolled_1st_sem",
+            "average_units_approved_1st_sem",
+            "average_units_credited_1st_sem",
+            "average_grade_1st_sem",
+        }
+        cluster_profile = {
+            "cluster_id": cluster_profile.get("cluster_id"),
+            "academic_indicators": {
+                k: v for k, v in typical.items()
+                if k in allowed_cluster_fields
+            } if isinstance(typical, dict) else {},
+        }
+    else:
+        cluster_profile = None
+
+    if template_name == "student":
+        prediction = "not provided"
+        probs = None
+        cluster_profile = None
+
     student_data = {
-        "student": student,
+        "student": safe_student,
         "predicted_status": prediction,
         "class_probabilities": probs,
         "important_features": top_features,
         "cluster_profile": cluster_profile,
     }
+
 
     data_text = json.dumps(
         student_data,
@@ -139,7 +198,10 @@ def generate_briefing(
         + "If evaluations equal zero, say 'zero evaluations recorded'. "
         + "Do not infer absence, non-participation, or personal reasons.\n"
         + "Avoid presenting interpretations as confirmed facts. "
-        + "Use neutral, evidence-based wording throughout.\n\n"
+        + "Use neutral, evidence-based wording throughout.\n"
+        + "Do not mention gender, nationality, marital status, age, disability, "
+        + "special needs, or debtor status.\n"
+        + "Stay within the word range given above and never exceed its upper limit.\n\n"
         + data_text
     )
 
@@ -163,4 +225,5 @@ def generate_briefing(
     if not text:
         raise RuntimeError("The model returned an empty response.")
 
-    return text.strip()
+    words = text.strip().split()
+    return " ".join(words[:160])

@@ -168,12 +168,19 @@ _Generative AI: Model Setup, Prompt Templates and Documentation_
 
 #### What I Learned
 
-_To be added._
+During Phase 2, I learned how Generative AI can support an academic advisory dashboard by transforming prediction results and student academic information into clear, actionable briefings. I gained a better understanding of prompt engineering and how the structure of advisor and student templates affects the relevance, clarity, and safety of generated responses.
+
+I also learned the importance of protecting student privacy by limiting the information sent to the language model and avoiding unnecessary sensitive attributes. Reviewing the evaluation outputs helped me understand why generated recommendations must be checked for unsupported assumptions and why human review is necessary before using them in academic advising.
+
+Working on the Generative AI notebook and documentation improved my understanding of the Groq API integration, the evaluation process, and how to document model choices and results clearly.
 
 #### Challenges I Faced
 
-_To be added._
+One challenge was reviewing the transition to the Groq-hosted model and making sure the notebook, dependencies, and documentation consistently reflected the final implementation rather than earlier plans.
 
+Another challenge was identifying privacy and reliability issues in the generated outputs. Some responses included sensitive information or assumptions not supported by the student data, so I reviewed the prompt templates and safeguards to encourage recommendations based only on relevant academic information.
+
+I also found it challenging to keep the notebook, prompt design rationale, evaluation results, and project documentation consistent while coordinating updates with the rest of the team. This taught me the importance of careful review, clear documentation, and teamwork when integrating Generative AI into a larger project.
 ---
 
 ### يسرى ال هلال
@@ -212,13 +219,29 @@ _Unsupervised Learning: K-Means Clustering, Cluster Profiles and Integration Tes
 
 #### What I Learned
 
-_To be added._
+I learned how to find groups in data when there is no answer to check against. Before clustering, I removed the `Target` column, so the algorithm never saw who dropped out or graduated. Only afterwards did we compare the clusters with the real outcomes. I also learned that K-Means is designed for numeric features, and our data has 14 numeric and 88 binary (0/1) columns. I explained this limitation in the notebook, and I kept K-Means because it can place a new student in a cluster with `predict()`, which the dashboard needs.
+
+Choosing the number of clusters taught me that the highest score is not always the best choice. The silhouette score was highest at k = 2 (0.305), and the course rule says to choose the highest one. But with k = 2, the riskiest group had only a 33% dropout rate. With k = 3, one group appeared with about 80% dropout, which is much more useful for an early-warning system. As a team, we chose k = 3, and I wrote the reason in the notebook.
+
+I learned that a clustering result is not a prediction model. Our clusters describe groups of students, such as regular on-track students, mature transfer / credited students, and no-progress students, but they do not tell us who will drop out. I tested this by adding the cluster label as an extra feature for the Random Forest. To avoid data leakage, K-Means was fitted on training students only, and it was fitted again inside every cross-validation fold. The result was almost identical (macro F1 0.698 without the cluster and 0.697 with it), so the clusters did not help the model.
+
+I also learned what it takes to make my work usable by others. I saved the cluster model together with Aryam's preprocessing step, so it accepts a raw student record, and I checked that it gives the same cluster as the notebook for all 4,424 students. I named each cluster by its characteristics and not by its number, because K-Means numbers can change between runs. I also learned that library versions matter: my scikit-learn version was different from the one in `requirements.txt`, and I had to handle the warnings that came from this.
+
+Finally, I learned to check every sentence against the real output. While reviewing Yusra's sections, I found sentences that did not match the numbers, such as the silhouette change from k = 2 to k = 3, and we fixed them together. I ran every cell myself and checked each output before moving on.
 
 #### Challenges I Faced
 
-_To be added._
+1. **Choosing k:** The elbow plot had no clear bend, and the silhouette score preferred k = 2, while usefulness for advisors preferred k = 3. I had to explain this choice clearly instead of simply following one rule.
 
----
+2. **Making the saved model work for teammates:** The cluster model had to accept a raw student record and use the same preprocessing as the Random Forest. I also had to solve a loading problem, because `data.csv` starts with a hidden BOM character that made a column name unreadable.
+
+3. **Avoiding leakage in the integration test:** It was easy to fit K-Means on all students, but that would leak information into the validation data. I had to re-fit it inside every fold and only assign the validation students to the nearest cluster.
+
+4. **Library versions:** Results and warnings changed between my scikit-learn version and the pinned one. Next time, I would install the pinned versions at the start and run the notebook with them.
+
+5. **Working in a shared notebook as a beginner:** Editing cells in a notebook that Yusra and I both worked on was new to me. I had to learn to edit cells carefully, use Restart & Run All, and keep our sections consistent.
+
+6. **Keeping the text true:** Several sentences described results in a stronger way than the numbers showed. I learned to re-read every statement after each run and correct it.
 
 ### اريام الركيان
 
@@ -226,11 +249,25 @@ _Dashboard: Random Forest Pipeline and Student Simulator_
 
 #### What I Learned
 
-_To be added._
+In Phase 1, I trained the Random Forest on the preprocessed dataset. In Phase 2, I learned that a trained model is not enough for a real application. The dashboard receives raw values, such as a grade of 13.5, but the model expects 102 scaled and one-hot encoded columns. I learned to join the preprocessing and the model in one scikit-learn `Pipeline`, so the dashboard can send a raw student record and get a prediction. To do this, I had to understand every preprocessing step from Phase 1, including the rare-category grouping and how `academic_progress` is calculated for students with zero enrolled units.
+
+I also learned that "it works" is not the same as "it matches". My task was to make sure the pipeline gives the same results as Phase 1, so I added checks that compare the pipeline's features and test-set predictions with Phase 1 and save the file only if they are identical. The first version did not match, even though the features were the same. The reason was the order of the training rows: Random Forest draws random samples of rows for each tree, so a different row order gives a different model. This showed me how small details affect reproducibility.
+
+Building the Student Simulator taught me to think about the user and about realistic inputs. The suggested design had an attendance slider, but the dataset has no attendance column, so I used academic progress, as the team had agreed in Phase 1. I also made the sliders follow the patterns in the data. For example, a student with no passed units has a grade of 0, so the GPA slider only appears after at least one unit is passed. I also added a warning when the prediction is Enrolled, because it is the weakest class, so advisors do not treat every prediction as certain.
+
+Finally, I learned how my work depends on my teammates' work. The simulator uses the cluster model and profiles from the clustering part, and other pages load my pipeline, so the shared file names and formats had to stay exactly as agreed.
 
 #### Challenges I Faced
 
-_To be added._
+1. **Matching Phase 1 exactly:** The pipeline's predictions were different at first. I found that Phase 1 fitted the preprocessing on the training rows in their split order but trained the Random Forest on the rows in their original order, so I fitted each step the same way.
+
+2. **Library versions:** Random Forest results changed between scikit-learn versions, so I ran the pipeline notebook in Google Colab with the version in `requirements.txt` to get the same numbers as Phase 1.
+
+3. **Loading the saved pipeline in other files:** The pipeline uses a custom preprocessing class, so any page that loads it must be able to import `Supervised_Learning/rf_pipeline_utils.py`. This is why the app has to be run from the repository root.
+
+4. **Running the dashboard for the first time:** I had to set up Streamlit on my computer and learn how to run and test the page. At one point the sliders moved but the results did not update, because the app had stopped running, and I learned to check the terminal.
+
+5. **The deadline:** The pipeline was the first deliverable in the Phase 2 timeline, and other members depended on it. I delivered it one day after its deadline. Next time, I would check which files I need from Phase 1 (such as the raw data and the preprocessing notebook) at the very start, so a dependency like this is not delayed.
 
 ---
 
@@ -254,8 +291,25 @@ _Generative AI: Testing, Evaluation, Template Selection and Ethics_
 
 #### What I Learned
 
-_To be added._
+My part was to evaluate the two prompt templates (advisor and student). I tested both on five students and compared the ten generated texts with response length, keyword alignment, Flesch-Kincaid readability, a simulated preference rating, and a qualitative review of relevance, completeness, clarity, personalization, and safety.
+
+The main lesson was that a prompt is not a safety control. Even with clear instructions, some outputs repeated sensitive fields such as debtor status or special educational needs, and one student message called the student a debtor. After we added an allow-list of fields and tightened the prompts, no output mentioned a sensitive term. But in the first re-test, one student message still told the student about a higher probability of dropout, even though the prompt forbade it. The reliable fix was in the code: for the student template, the prediction and probabilities are no longer sent to the model at all. I learned that data a model should not use must never reach it.
+
+I also learned that automatic metrics are only a guide. The keyword metric favors the longer advisor template, and my first version of the metrics had mistakes that I only found by reading the outputs. Reasoning models can also return empty text when their hidden reasoning uses the whole output budget, so I set a reasoning effort and a token limit and added retries.
 
 #### Challenges I Faced
 
-_To be added._
+1. **API reliability:** The first model provider returned repeated 503 and 429 errors and had a small daily quota, which blocked the evaluation close to the deadline. We switched to Groq (`openai/gpt-oss-20b`) and regenerated all ten outputs so that every result comes from one model.
+
+2. **Empty responses:** The new model sometimes returned empty text. I fixed this with a lower reasoning effort, a larger token limit, and retries.
+
+3. **Fair comparison of two different templates:** The templates have different audiences and word limits, so I adjusted the length metric to each template's own range and explained that the keyword metric is biased against the student template.
+
+4. **Repeated testing:** The mitigation test needed two rounds, because the first one revealed a new problem. I kept both runs and explained them in the notebook and in `evaluation_outputs/README.md`.
+
+
+Next time, I would test the API provider and its limits on the first day, and start the safety check of generated texts earlier.
+
+#### Use of AI Tools
+
+Claude (Anthropic) provided limited assistance with planning the evaluation and reviewing some code and written sections. I independently ran and tested the code, verified the generated results, and reviewed and edited the final work. I am responsible for the accuracy of my work. Further details are included in the AI Tools Disclosure in the README.

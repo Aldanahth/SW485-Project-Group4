@@ -1,7 +1,7 @@
 student_id,case,template,words,FK_grade,reading_ease,data_alignment,support_alignment,unsafe_phrases,sensitive_mentions,simulated_rating
 2340,Case 1,advisor,198,11.0,38.7,0.8,0.62,0,0,4.42
 2340,Case 1,student,173,10.7,49.4,0.4,0.38,0,0,3.48
-2499,Case 2,advisor,225,9.3,47.3,0.8,0.5,0,1,4.11
+2499,Case 2,advisor,225,9.3,47.3,0.8,0.5,0,2,4.11
 2499,Case 2,student,133,6.9,65.2,0.4,0.38,0,0,3.89
 3462,Case 3,advisor,186,9.7,45.5,1.0,0.38,0,1,4.5
 3462,Case 3,student,145,8.2,61.4,0.2,0.5,0,0,3.76

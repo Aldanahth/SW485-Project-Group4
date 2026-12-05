@@ -73,3 +73,22 @@
 - Correct any remaining inconsistencies in the notebooks and documentation.
 - Verify that the latest versions of all project files are uploaded.
 - Complete the final submission by October 24, 2026.
+## Meeting 5 — Phase 2 Generative AI and Final Project Review
+
+**Participants:** Aldanah, Najd, Yusra, Aryam, Jumana, Sarah
+
+### Topics Discussed
+- Reviewed the progress of Phase 2, including supervised learning integration, unsupervised learning, Generative AI, and the Streamlit dashboard.
+- Discussed the transition to the Groq API and the use of `openai/gpt-oss-20b` for generating academic advisory briefings.
+- Reviewed the advisor and student prompt templates and the evaluation results.
+- Discussed student privacy, limiting sensitive information, and avoiding unsupported assumptions in AI-generated recommendations.
+- Reviewed the consistency of notebooks, code, evaluation outputs, and project documentation.
+- Discussed final repository organization and submission requirements.
+
+### Decisions and Action Items
+- Use the Groq-hosted model for the final Generative AI implementation.
+- Keep `GROQ_API_KEY` in environment variables and exclude `.env` files from GitHub.
+- Use the advisor template as the selected template and require human review of generated advice.
+- Review the Generative AI prompts and restrict unnecessary sensitive student information.
+- Verify that the README, notebooks, evaluation results, and individual reflections reflect the final implementation.
+- Check the Streamlit dashboard and confirm that the required project files are included before submission.
