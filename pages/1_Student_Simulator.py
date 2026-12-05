@@ -1,9 +1,11 @@
 """Student Simulator: what-if predictions with the Phase 1 Random Forest pipeline."""
 
+import json
 import sys
 from pathlib import Path
 
 import altair as alt
+import joblib
 import pandas as pd
 import streamlit as st
 from sklearn.model_selection import train_test_split
@@ -19,6 +21,8 @@ from Supervised_Learning.rf_pipeline_utils import (  # noqa: E402
 
 PIPELINE_PATH = ROOT / "Supervised_Learning" / "models" / "rf_pipeline.joblib"
 DATA_PATH = ROOT / "Dataset" / "data.csv"
+CLUSTER_MODEL_PATH = ROOT / "Unsupervised_Learning" / "outputs" / "cluster_model.joblib"
+CLUSTER_PROFILES_PATH = ROOT / "Unsupervised_Learning" / "outputs" / "cluster_profiles.json"
 
 GRADE = "Curricular units 1st sem (grade)"
 ENROLLED = "Curricular units 1st sem (enrolled)"
@@ -76,6 +80,24 @@ def get_key_drivers(top_n=10):
     })
 
 
+@st.cache_resource
+def get_cluster_model():
+    """K-Means model saved with the same preprocessing, so it accepts a raw student record."""
+    return joblib.load(CLUSTER_MODEL_PATH)
+
+
+@st.cache_data
+def get_cluster_profiles():
+    with open(CLUSTER_PROFILES_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def student_segment(student_row):
+    """Profile of the cluster the student belongs to (keys of cluster_profiles.json are cluster ids)."""
+    cluster_id = int(get_cluster_model().predict(student_row.drop(columns="Target", errors="ignore"))[0])
+    return get_cluster_profiles()[str(cluster_id)]
+
+
 def points_change(new, old, suffix=""):
     """Change in percentage points, or None (no arrow) when nothing changed."""
     change = round((new - old) * 100)
@@ -96,7 +118,7 @@ st.caption(
 )
 
 if not PIPELINE_PATH.exists():
-    st.error("Model not found: run Phase2_RF_Pipeline.ipynb to create "
+    st.error("Model not found: run Supervised_Learning/Phase2_RF_Pipeline.ipynb to create "
              "Supervised_Learning/models/rf_pipeline.joblib.")
     st.stop()
 
@@ -165,6 +187,11 @@ before, after = predict(original), predict(scenario)
 predicted = after.idxmax()
 confidence = after.max()
 
+# ---- 4. student segment (K-Means cluster), before and after the changes
+segment_before = segment_after = None
+if CLUSTER_MODEL_PATH.exists() and CLUSTER_PROFILES_PATH.exists():
+    segment_before, segment_after = student_segment(original), student_segment(scenario)
+
 col1, col2, col3 = st.columns(3)
 col1.metric("Predicted outcome", predicted,
             delta=None if predicted == before.idxmax() else f"was {before.idxmax()}",
@@ -180,6 +207,25 @@ if predicted == "Enrolled":
                "so treat this prediction with extra caution.")
 elif confidence < 0.5:
     st.info("Low confidence: no outcome has more than 50% probability.")
+
+if segment_after is not None:
+    st.subheader("Student segment")
+    if segment_after["cluster_id"] != segment_before["cluster_id"]:
+        st.success(f"With these changes, the student moves from **{segment_before['name']}** "
+                   f"to **{segment_after['name']}**.")
+    seg1, seg2 = st.columns([2, 1])
+    with seg1:
+        st.markdown(f"**{segment_after['name']}** - {segment_after['description']}")
+        st.markdown(f"**Suggested support:** {segment_after['suggested_support']}")
+    with seg2:
+        st.metric("Dropout rate in this segment", f"{segment_after['dropout_rate']:.0%}")
+        st.caption(f"{segment_after['students']:,} students "
+                   f"({segment_after['share_of_cohort']:.0%} of the cohort)")
+    st.caption("Segments come from K-Means clustering and describe groups of similar students. "
+               "They do not predict the outcome on their own; use the prediction above for risk.")
+else:
+    st.info("Student segments are not available: Unsupervised_Learning/outputs/cluster_model.joblib "
+            "or cluster_profiles.json was not found.")
 
 left, right = st.columns(2)
 
