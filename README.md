@@ -165,7 +165,9 @@ The dashboard is built with Streamlit.
   3. `streamlit run app.py`
 - **Pages:**
   - `app.py`: cohort KPIs (students, dropout, graduation and enrolled rates), early-warning KPIs (students flagged at risk, model accuracy, average prediction confidence), and filters.
-  - `pages/1_Student_Simulator.py`: scenario sliders, prediction with confidence, and key-driver chart.
+  - `pages/1_Student_Simulator.py`: scenario sliders (1st-semester GPA, academic progress, tuition status, scholarship), prediction with confidence compared with the student's real values, the student's segment (K-Means cluster) before and after the changes, and the key-driver chart.
+- **Model used by the dashboard:** `Supervised_Learning/models/rf_pipeline.joblib` joins the Phase 1 preprocessing and the tuned Random Forest, so it accepts a raw student record (same columns as `Dataset/data.csv`). It is built and verified in `Supervised_Learning/Phase2_RF_Pipeline.ipynb`: its features and test-set predictions are identical to Phase 1. The preprocessing class is in `Supervised_Learning/rf_pipeline_utils.py`, so the app must be run from the repository root.
+- **Attendance slider:** The suggested dashboard includes an attendance slider, but the dataset has no attendance column (`Daytime/evening attendance` only records the class schedule, not how often a student attends). The Student Simulator therefore uses **academic progress** (approved units / enrolled units in the 1st semester) instead. The pipeline recalculates `academic_progress` whenever the inputs change, so the model never receives inconsistent values.
   - `pages/2_Cohort_Clusters.py`: segment sizes, dropout rate and outcome mix per cluster, and cluster profiles.
   - `pages/3_AI_Briefings.py`: list of students at risk and an AI-generated briefing for the selected student.
 
@@ -177,7 +179,9 @@ SW485-Project-Group4/
 │   ├── preprocessed_data.csv
 │   └── dataset_info.txt
 ├── Supervised_Learning/
-│   ├── models/               # saved tuned models
+│   ├── Phase2_RF_Pipeline.ipynb  # builds and verifies rf_pipeline.joblib
+│   ├── rf_pipeline_utils.py      # preprocessing used by rf_pipeline.joblib
+│   ├── models/               # saved tuned models and rf_pipeline.joblib
 │   ├── evaluation_results/   # metrics tables, confusion matrices, predictions
 │   └── plots/                # saved visualizations
 ├── Unsupervised_Learning/
@@ -258,6 +262,10 @@ Claude (Anthropic) was used purely as a supporting reference for code clarificat
 **Claude (Anthropic) — نجد الغانم:**
 
 Claude (Anthropic) helped me plan and draft the code and wording of the K-Means part. I ran every cell, checked each output, and I am responsible for the accuracy of my part.
+
+**Claude (Anthropic) — اريام الركيان:**
+
+Claude (Anthropic) was used in Phase 1 to help write and debug the Random Forest tuning code and to refine the wording of my sections. In Phase 2, it helped me plan and write the code for `Phase2_RF_Pipeline.ipynb`, `rf_pipeline_utils.py`, and `pages/1_Student_Simulator.py`, find the cause of a mismatch between the pipeline and Phase 1 predictions (the row order used for training), and draft `task_distribution.md` and my documentation. I ran the notebook in Google Colab, checked that the verification results matched Phase 1, tested the Student Simulator locally, and I am responsible for the accuracy of my part.
 
 AI tools provided suggestions and clarification only. The team members remained responsible for completing, reviewing, and verifying their own work.
 
