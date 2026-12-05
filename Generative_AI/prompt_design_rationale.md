@@ -14,7 +14,7 @@ Two prompt templates were designed for different users: academic advisors and st
 
 **Design Rationale:** Academic advisors need concise, evidence-based information to prioritize support. This template uses a structured, professional style and requests a summary of predicted status, relevant academic indicators, available cluster characteristics, and two to three practical interventions.
 
-**Prompt Structure:** The student template receives filtered academic information but excludes the predicted status, class probabilities, and cluster profile. It requests a warm tone, accessible language, and approximately two to three realistic support suggestions.
+**Prompt Structure:** The advisor template receives `{student}`, `{prediction}`, `{probs}`, `{top_features}`, and `{cluster_profile}`. It instructs the model to use only the provided evidence, distinguish predictions from facts, and avoid unsupported assumptions.
 
 
 **Actual Evaluation Case 4 — Input Summary:**
@@ -68,7 +68,7 @@ These actions are supportive and non-punitive, aiming to address the student’s
 
 **Design Rationale:** Student-facing communication should be understandable, respectful, and encouraging. Unlike the advisor briefing, this template avoids technical machine-learning terminology and emphasizes actionable next steps without presenting a prediction as a certain outcome.
 
-**Prompt Structure:** The template receives the same input fields as Template 1 but requests a warm tone, accessible language, and approximately two to three realistic support suggestions.
+**Prompt Structure:** The student template receives filtered academic information but excludes the predicted status, class probabilities, and cluster profile. It requests a warm tone, accessible language, and approximately two to three realistic support suggestions.
 
 
 **Actual Evaluation Case 4 — Input Summary:**
