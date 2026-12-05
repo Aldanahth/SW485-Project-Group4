@@ -159,17 +159,41 @@ The work is documented in `Generative_AI/Phase2_Generative_AI.ipynb`, `Generativ
 The dashboard is built with Streamlit.
 
 - **Live app:** LINK-TO-BE-ADDED
-- **Run locally:**
-  1. `pip install -r requirements.txt`
-  2. Create a `.env` file in the project root containing `GROQ_API_KEY=your_key` (never commit this file).
-  3. `streamlit run app.py`
 - **Pages:**
   - `app.py`: cohort KPIs (students, dropout, graduation and enrolled rates), early-warning KPIs (students flagged at risk, model accuracy, average prediction confidence), and filters.
   - `pages/1_Student_Simulator.py`: scenario sliders (1st-semester GPA, academic progress, tuition status, scholarship), prediction with confidence compared with the student's real values, the student's segment (K-Means cluster) before and after the changes, and the key-driver chart.
-- **Model used by the dashboard:** `Supervised_Learning/models/rf_pipeline.joblib` joins the Phase 1 preprocessing and the tuned Random Forest, so it accepts a raw student record (same columns as `Dataset/data.csv`). It is built and verified in `Supervised_Learning/Phase2_RF_Pipeline.ipynb`: its features and test-set predictions are identical to Phase 1. The preprocessing class is in `Supervised_Learning/rf_pipeline_utils.py`, so the app must be run from the repository root.
-- **Attendance slider:** The suggested dashboard includes an attendance slider, but the dataset has no attendance column (`Daytime/evening attendance` only records the class schedule, not how often a student attends). The Student Simulator therefore uses **academic progress** (approved units / enrolled units in the 1st semester) instead. The pipeline recalculates `academic_progress` whenever the inputs change, so the model never receives inconsistent values.
   - `pages/2_Cohort_Clusters.py`: segment sizes, dropout rate and outcome mix per cluster, and cluster profiles.
   - `pages/3_AI_Briefings.py`: list of students at risk and an AI-generated briefing for the selected student.
+- **Model used by the dashboard:** `Supervised_Learning/models/rf_pipeline.joblib` joins the Phase 1 preprocessing and the tuned Random Forest, so it accepts a raw student record (same columns as `Dataset/data.csv`). It is built and verified in `Supervised_Learning/Phase2_RF_Pipeline.ipynb`: its features and test-set predictions are identical to Phase 1. The preprocessing class is in `Supervised_Learning/rf_pipeline_utils.py`, so the app must be run from the repository root.
+- **Attendance slider:** The suggested dashboard includes an attendance slider, but the dataset has no attendance column (`Daytime/evening attendance` only records the class schedule, not how often a student attends). The Student Simulator therefore uses **academic progress** (approved units / enrolled units in the 1st semester) instead. The pipeline recalculates `academic_progress` whenever the inputs change, so the model never receives inconsistent values.
+  
+### Dashboard Setup
+
+**Run locally**
+
+1. Install the pinned dependencies: `pip install -r requirements.txt` (Python 3.12).
+2. Add the Groq API key in a `.env` file in the project root containing `GROQ_API_KEY=your_key`, or in `.streamlit/secrets.toml` as `GROQ_API_KEY = "your_key"`. Both files are in `.gitignore` and are never committed.
+3. From the repository root, run `streamlit run app.py`.
+
+**Deployment on Streamlit Community Cloud**
+
+- The app is deployed from this repository's `main` branch with `app.py` as the entry point and Python 3.12. The files in `pages/` appear automatically as sidebar pages.
+- `requirements.txt` pins every library. `scikit-learn` stays at `1.6.1` because `rf_pipeline.joblib` and `cluster_model.joblib` were saved with that version, and loading them with another version can fail or change predictions.
+- The Groq key is stored in the app's **Settings → Secrets** as `GROQ_API_KEY = "..."`. `pages/3_AI_Briefings.py` copies it from `st.secrets` into the environment, where `genai_utils.py` reads it, so the same code works locally and in the cloud.
+- The dashboard needs no notebook to run. It loads saved outputs only: `Dataset/data.csv`, `Supervised_Learning/models/rf_pipeline.joblib`, `Supervised_Learning/evaluation_results/test_metrics_summary.csv`, and the files in `Unsupervised_Learning/outputs/` and `Unsupervised_Learning/plots/`.
+- Loaded data and models are cached (`st.cache_data`, `st.cache_resource`), and the language model is called only when the user clicks **Generate briefing**, so page changes and filter changes do not use API quota.
+- Before submission, every page was tested from the deployed link, including generating a briefing on the AI Briefings page.
+
+### Visual Analytics Integration
+
+The dashboard brings the three Phase 2 components together on four pages that share the same data, the same model, and the same sidebar filters (course, scholarship, tuition status, gender).
+
+1. **Supervised learning → cohort KPIs and early warning (`app.py`).** The home page shows the cohort's actual outcomes (students, dropout, graduation, and enrolled rates) and the model's early-warning view: students flagged at risk (predicted Dropout probability ≥ 50%), model accuracy, and average prediction confidence. The model scores only the 885 held-out test students from the Phase 1 split, so it is never shown students it was trained on. A donut chart shows the outcome mix, and a bar chart shows the dropout rate by tuition status, scholarship, gender, or course. Groups with fewer than 10 students are hidden by default because their rates are unreliable.
+2. **Supervised + unsupervised learning → what-if simulation (`pages/1_Student_Simulator.py`).** Advisors pick a test student and change the 1st-semester GPA, academic progress, tuition status, and scholarship. The page shows how the predicted outcome and its confidence change compared with the student's real values, the student's K-Means segment before and after the changes, and the model's key-driver chart.
+3. **Unsupervised learning → cohort segments (`pages/2_Cohort_Clusters.py`).** Each K-Means segment gets a KPI card (size and dropout rate), a size chart, an outcome-mix chart, and an expandable profile with the typical student and suggested support. The PCA and t-SNE plots from the clustering notebook show how the segments are separated.
+4. **Generative AI → advising briefings (`pages/3_AI_Briefings.py`).** The page lists the at-risk test students, highest risk first, and generates a briefing for the selected student with `generate_briefing()` from `genai_utils.py`. Both the page and `genai_utils.py` apply an allow-list, so only 1st-semester academic fields, tuition status, and scholarship status reach the language model. Debtor status, age, gender, nationality, parents' data, and the true outcome are never sent. The `advisor` template (the default) also receives the model prediction and probabilities and the academic averages of the student's K-Means segment. The `student` template receives no prediction, probabilities, or segment, and is labelled as a draft for advisor review.
+
+Every page states that the charts show associations, not causes, and that predictions and AI texts support the advisor's decision rather than replace it.
 
 ## Repository Structure
 ```text
@@ -268,6 +292,10 @@ Claude (Anthropic) helped me plan and draft the code and wording of the K-Means 
 **Claude (Anthropic) — اريام الركيان:**
 
 Claude (Anthropic) was used in Phase 1 to help write and debug the Random Forest tuning code and to refine the wording of my sections. In Phase 2, it helped me plan and write the code for `Phase2_RF_Pipeline.ipynb`, `rf_pipeline_utils.py`, and `pages/1_Student_Simulator.py`, find the cause of a mismatch between the pipeline and Phase 1 predictions (the row order used for training), and draft `task_distribution.md` and my documentation. I ran the notebook in Google Colab, checked that the verification results matched Phase 1, tested the Student Simulator locally, and I am responsible for the accuracy of my part.
+
+
+**Claude (Anthropic) — جمانة العنزي:**
+Claude (Anthropic) helped me plan and write the code for `app.py`, `pages/2_Cohort_Clusters.py`, and `pages/3_AI_Briefings.py`, prepare the dashboard for deployment, and draft the Dashboard Setup and Visual Analytics Integration sections. I tested every page locally and from the live link, and I am responsible for the accuracy of my part.
 
 AI tools provided suggestions and clarification only. The team members remained responsible for completing, reviewing, and verifying their own work.
 
