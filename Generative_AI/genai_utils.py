@@ -1,6 +1,7 @@
 
 import os
 import json
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -118,7 +119,7 @@ def generate_briefing(
             "Set it in your local .env file or deployment secrets."
         )
 
-      # Data minimisation: only approved academic fields are ever sent to the model.
+    # Data minimisation: only approved academic fields are ever sent to the model.
     safe_student = {k: v for k, v in dict(student).items() if k in ALLOWED_STUDENT_FIELDS}
     if isinstance(top_features, dict):
         top_features = {
@@ -216,7 +217,7 @@ def generate_briefing(
         model=MODEL_NAME,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.2,
-                reasoning_effort="low",
+        reasoning_effort="low",
         max_completion_tokens=2048,
     )
 
@@ -225,5 +226,10 @@ def generate_briefing(
     if not text:
         raise RuntimeError("The model returned an empty response.")
 
-    words = text.strip().split()
-    return " ".join(words[:160])
+    cleaned = text.strip()
+    word_matches = list(re.finditer(r"\S+", cleaned))
+
+    if len(word_matches) > 160:
+        cleaned = cleaned[:word_matches[159].end()].rstrip() + "…"
+
+    return cleaned

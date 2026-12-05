@@ -181,6 +181,7 @@ One challenge was reviewing the transition to the Groq-hosted model and making s
 Another challenge was identifying privacy and reliability issues in the generated outputs. Some responses included sensitive information or assumptions not supported by the student data, so I reviewed the prompt templates and safeguards to encourage recommendations based only on relevant academic information.
 
 I also found it challenging to keep the notebook, prompt design rationale, evaluation results, and project documentation consistent while coordinating updates with the rest of the team. This taught me the importance of careful review, clear documentation, and teamwork when integrating Generative AI into a larger project.
+
 ---
 
 ### يسرى ال هلال

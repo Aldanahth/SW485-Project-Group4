@@ -3,7 +3,7 @@
 **Course:** SWE485  
 **Project:** University Student Retention & Advisory Dashboard  
 **Group:** 4  
-**Phase:** Phase 1 — Data Exploration and Supervised Learning
+**Phase:** Phases 1 and 2 — Data Exploration, Supervised Learning, Unsupervised Learning, Generative AI, and Dashboard
 
 ## Meeting 1 — Data Exploration and Preprocessing
 
@@ -73,6 +73,7 @@
 - Correct any remaining inconsistencies in the notebooks and documentation.
 - Verify that the latest versions of all project files are uploaded.
 - Complete the final submission by October 24, 2026.
+
 ## Meeting 5 — Phase 2 Generative AI and Final Project Review
 
 **Participants:** Aldanah, Najd, Yusra, Aryam, Jumana, Sarah

@@ -321,24 +321,31 @@ _To be added._
  
 **Reviewer:** الدانة ال ثنيان (Generative AI, setup and templates)  
 **Reviewed member:** اريام الركيان (Dashboard, model pipeline and simulator)  
-**Reviewed material:** `Phase2_RF_Pipeline.ipynb`, `Supervised_Learning/rf_pipeline_utils.py`, `rf_pipeline.joblib`, and `pages/1_Student_Simulator.py`
+**Reviewed material:** `Supervised_Learning/Phase2_RF_Pipeline.ipynb`, `Supervised_Learning/rf_pipeline_utils.py`, `Supervised_Learning/models/rf_pipeline.joblib`, and `pages/1_Student_Simulator.py`
  
 #### What was checked
- 
-_To be added._
- 
+
+- Reviewed the Random Forest pipeline notebook, preprocessing utilities, and Student Simulator implementation.
+- Checked the saved validation results for consistency with the Phase 1 model.
+- Reviewed how the simulator presents student predictions and hypothetical academic scenarios.
+
 #### What works well
- 
-_To be added._
- 
+
+- The pipeline organizes preprocessing and prediction into a reusable workflow.
+- The saved validation results support consistency with the original Random Forest model.
+- The simulator allows users to explore how changing academic inputs affects model predictions.
+- The interface includes guidance that predictions are not final academic decisions.
+
 #### Suggestions for improvement
- 
-_To be added._
- 
+
+- Make it clearer that simulated changes do not prove cause-and-effect relationships.
+- Explain input constraints more visibly to users.
+- Verify that the saved model and clustering files load correctly after deployment.
+
 #### Overall
- 
-_To be added._
- 
+
+The pipeline and simulator are well organized and provide useful support for exploring student academic outcomes. The main opportunities for improvement are clearer user guidance and deployment verification.
+
 ---
  
 ### Peer Review: Dashboard Main App, Cohort Clusters, AI Briefings and Deployment
