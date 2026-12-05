@@ -179,7 +179,7 @@ The Logistic Regression model is trained, tuned, and evaluated correctly and con
 - **One shared evaluation function** is used for both models, so the metrics are computed in exactly the same way.
 - **The metrics fit the class imbalance:** macro F1 is the main metric, with per-class precision, recall, and F1, confusion matrices (counts and row percentages), and 5-fold cross-validation.
 - **The comparison is careful:** it includes a McNemar test (p = 0.026), a list of the most frequent mistakes, and how often the two models are right or wrong on the same students.
-- **The conclusion matches the numbers:** Random Forest is recommended (72.5% accuracy, macro F1 0.678) and the weak *Enrolled* class is explained.
+- **The conclusion matches the numbers:** Random Forest is recommended (74.1% accuracy, macro F1 0.673, after the library versions were pinned) and the weak *Enrolled* class is explained.
 - **Next Steps for Phase 2** are specific and connected to the results.
  
 #### Suggestions for improvement
