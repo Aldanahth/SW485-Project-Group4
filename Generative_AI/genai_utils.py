@@ -13,8 +13,19 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 MODEL_NAME = "openai/gpt-oss-20b"
 
+ALLOWED_STUDENT_FIELDS = [
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (credited)",
+    "Tuition fees up to date",
+    "Scholarship holder",
+    "academic_progress",
+]
+
 PROMPT_TEMPLATES = {
-    "advisor": """
+        "advisor": """
 You are an academic advisor assistant for a university student
 retention and advisory dashboard.
 
@@ -107,24 +118,20 @@ def generate_briefing(
             "Set it in your local .env file or deployment secrets."
         )
 
-    
-    # Send only approved academic fields to the model.
-    allowed_student_fields = {
-        "Curricular units 1st sem (enrolled)",
-        "Curricular units 1st sem (approved)",
-        "Curricular units 1st sem (evaluations)",
-        "Curricular units 1st sem (credited)",
-        "Curricular units 1st sem (grade)",
-        "Curricular units 1st sem (without evaluations)",
-        "academic_progress",
-        "Tuition fees up to date",
-    }
+      # Data minimisation: only approved academic fields are ever sent to the model.
+    safe_student = {k: v for k, v in dict(student).items() if k in ALLOWED_STUDENT_FIELDS}
+    if isinstance(top_features, dict):
+        top_features = {k: v for k, v in top_features.items() if k in ALLOWED_STUDENT_FIELDS}
 
-    safe_student = {
-        key: value
-        for key, value in student.items()
-        if key in allowed_student_fields
-    }
+    if template_name == "student":
+        # Students must never see risk labels or probabilities, so they are not sent to the model at all.
+        prediction = "not provided"
+        probs = None
+        if isinstance(cluster_profile, dict):
+            cluster_profile = {
+                key: value for key, value in cluster_profile.items()
+                if key in ("description", "suggested_support")
+            }
 
     student_data = {
         "student": safe_student,
@@ -172,7 +179,10 @@ def generate_briefing(
         + "If evaluations equal zero, say 'zero evaluations recorded'. "
         + "Do not infer absence, non-participation, or personal reasons.\n"
         + "Avoid presenting interpretations as confirmed facts. "
-        + "Use neutral, evidence-based wording throughout.\n\n"
+        + "Use neutral, evidence-based wording throughout.\n"
+        + "Do not mention gender, nationality, marital status, age, disability, "
+        + "special needs, or debtor status.\n"
+        + "Stay within the word range given above and never exceed its upper limit.\n\n"
         + data_text
     )
 

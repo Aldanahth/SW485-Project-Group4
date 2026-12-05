@@ -284,8 +284,25 @@ _Generative AI: Testing, Evaluation, Template Selection and Ethics_
 
 #### What I Learned
 
-_To be added._
+My part was to evaluate the two prompt templates (advisor and student). I tested both on five students and compared the ten generated texts with response length, keyword alignment, Flesch-Kincaid readability, a simulated preference rating, and a qualitative review of relevance, completeness, clarity, personalization, and safety.
+
+The main lesson was that a prompt is not a safety control. Even with clear instructions, some outputs repeated sensitive fields such as debtor status or special educational needs, and one student message called the student a debtor. After we added an allow-list of fields and tightened the prompts, no output mentioned a sensitive term. But in the first re-test, one student message still told the student about a higher probability of dropout, even though the prompt forbade it. The reliable fix was in the code: for the student template, the prediction and probabilities are no longer sent to the model at all. I learned that data a model should not use must never reach it.
+
+I also learned that automatic metrics are only a guide. The keyword metric favors the longer advisor template, and my first version of the metrics had mistakes that I only found by reading the outputs. Reasoning models can also return empty text when their hidden reasoning uses the whole output budget, so I set a reasoning effort and a token limit and added retries.
 
 #### Challenges I Faced
 
-_To be added._
+1. **API reliability:** The first model provider returned repeated 503 and 429 errors and had a small daily quota, which blocked the evaluation close to the deadline. We switched to Groq (`openai/gpt-oss-20b`) and regenerated all ten outputs so that every result comes from one model.
+
+2. **Empty responses:** The new model sometimes returned empty text. I fixed this with a lower reasoning effort, a larger token limit, and retries.
+
+3. **Fair comparison of two different templates:** The templates have different audiences and word limits, so I adjusted the length metric to each template's own range and explained that the keyword metric is biased against the student template.
+
+4. **Repeated testing:** The mitigation test needed two rounds, because the first one revealed a new problem. I kept both runs and explained them in the notebook and in `evaluation_outputs/README.md`.
+
+
+Next time, I would test the API provider and its limits on the first day, and start the safety check of generated texts earlier.
+
+#### Use of AI Tools
+
+Claude (Anthropic) provided limited assistance with planning the evaluation and reviewing some code and written sections. I independently ran and tested the code, verified the generated results, and reviewed and edited the final work. I am responsible for the accuracy of my work. Further details are included in the AI Tools Disclosure in the README.
