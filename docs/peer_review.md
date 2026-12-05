@@ -336,18 +336,28 @@ _To be added._
 **Reviewed material:** `app.py`, `dashboard_utils.py`, `pages/2_Cohort_Clusters.py`, `pages/3_AI_Briefings.py`, and the deployed app
  
 #### What was checked
- 
-_To be added._
- 
+
+- I ran the app locally and opened the home page, using the filters and the "Dropout rate by" selector.
+- I read `app.py` and `dashboard_utils.py` and compared the numbers on the page with the Phase 1 results.
+- I also used the AI Briefings page. Note: I wrote `pages/2_Cohort_Clusters.py` and revised `pages/3_AI_Briefings.py` myself, so my comments on those two pages describe how they fit with the rest of the dashboard and are not an independent review.
+
 #### What works well
- 
-_To be added._
- 
+
+- **The numbers are correct.** The cohort cards show 4,424 students, 32.1% dropout, 49.9% graduation and 17.9% still enrolled, which match the Phase 1 class counts (1,421 / 2,209 / 794). The early-warning cards show 209 of 885 students flagged at risk and a model accuracy of 74.1%, which matches the Random Forest result in the README.
+- **The model is never scored on its own training data.** The page uses only the 885 held-out test students for the early-warning cards and says so in a caption.
+- **Helpful explanations.** Each early-warning card has a tooltip that explains how it is computed (for example, that accuracy does not change with the filters).
+- **Small groups are handled carefully.** Groups with fewer than 10 students are hidden by default, with a note and an option to show them, so an unreliable rate is not shown as if it were solid.
+- **Clear message for decision-makers.** The page states that the charts show associations, not causes, and that predictions support advisors and are not final decisions.
+- **Good structure.** Shared loading, caching and filter code is in `dashboard_utils.py`, so all pages use the same data and model.
+- **The AI Briefings page was a good starting point.** It already listed at-risk students and generated a briefing for the selected one.
+
 #### Suggestions for improvement
- 
-_To be added._
- 
+
+1. **AI Briefings page (already addressed).** The first version sent the whole student record to the model, passed no cluster profile, and showed an error trace if the API failed. I changed it to send only an allow-list of academic fields, pass the student's cluster profile, and show a short message on errors. These changes are explained in Sections 3.5 and 5 of the Generative AI notebook.
+2. **Gender in the charts.** "Gender label" is available as a "Dropout rate by" option. It is useful for fairness monitoring, but a short note that it must not be used to treat students differently would fit the project's ethics section.
+3. **Small style fix.** In `app.py`, the line `st.caption(f"{hidden} group(s) ...")` is indented with three spaces. It works, but four spaces would match the rest of the file.
+4. **Deployment.** The README still has `LINK-TO-BE-ADDED` instead of the live app link, so I could not test the deployed version. The link should be added and tested before submission.
+
 #### Overall
- 
-_To be added._
- 
+
+The main page is clear, accurate and easy to use, and its numbers match the earlier phases. The remaining work is small: deploy the app, add the link to the README, and optionally add the fairness note.
