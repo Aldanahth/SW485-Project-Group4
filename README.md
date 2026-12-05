@@ -293,6 +293,8 @@ Claude (Anthropic) helped me plan and draft the code and wording of the K-Means 
 
 **Phase 2:** Claude was used to help plan and write `Phase2_RF_Pipeline.ipynb`, `rf_pipeline_utils.py`, and `pages/1_Student_Simulator.py`, and to find the cause of a mismatch between the pipeline and Phase 1 predictions (row order during training). It also helped draft `task_distribution.md` and her documentation.
 
+All outputs were reviewed and tested by اريام الركيان — she ran the notebook in Colab, verified the results against Phase 1, and tested the Student Simulator locally. She is responsible for the accuracy of her part.
+
 
 **Claude (Anthropic) — جمانة العنزي:**
 Claude (Anthropic) helped me plan and write the code for `app.py`, `pages/2_Cohort_Clusters.py`, and `pages/3_AI_Briefings.py`, prepare the dashboard for deployment, and draft the Dashboard Setup and Visual Analytics Integration sections. I tested every page locally and from the live link, and I am responsible for the accuracy of my part.
