@@ -137,8 +137,9 @@ if st.button("Generate briefing", type="primary"):
                 template=template,
             )
     except Exception as error:  # API key missing, network or rate-limit problem, missing model file
-        st.error("The briefing could not be generated. Please try again in a moment. "
-                 f"Details: {type(error).__name__}: {error}")
+        st.error(
+            "The briefing could not be generated. "
+            "Please try again later or contact the application administrator.")
 
 if key in st.session_state.briefings:
     st.markdown(st.session_state.briefings[key])
